@@ -1,0 +1,3319 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Project-kyn-lyrc-vidio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at center, #26140c 0%, #0d0705 100%);
+      --bezel-color: #140c0a;
+      --neon-border: #ff5e7e;
+      --neon-glow: rgba(255, 94, 126, 0.34);
+      --screen-bg: rgba(22, 13, 10, 0.94);
+      --titlebar-bg: #1d110d;
+      --crumb-bg: #170d0a;
+      --tab-bg: #2e1c16;
+      --tab-fg: #ffd166;
+      --c-comment: #8c6d62;
+      --c-keyword: #ff5e7e;
+      --c-prop: #ffd166;
+      --c-func: #ff9f43;
+      --c-str: #7bed9f;
+      --c-num: #70a1ff;
+      --c-plain: #f8f8f2;
+      --c-cursor: #ffd166;
+      --gallery-bg-image: none;
+      --lyric-card-bg: rgba(24, 15, 12, 0.94);
+      --lyric-card-overlay: linear-gradient(135deg, rgba(255, 94, 126, 0.16) 0%, rgba(255, 209, 102, 0.06) 55%, rgba(0, 0, 0, 0.42) 100%);
+      --laptop-3d-transform: perspective(1050px) rotateX(4deg) rotateY(-6deg);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-image: var(--gallery-bg-image), var(--bg-gradient);
+      background-size: cover, cover;
+      background-position: center, center;
+      background-repeat: no-repeat, no-repeat;
+      color: var(--c-plain);
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      transition: background 0.45s ease, color 0.35s ease;
+    }
+
+    /* Kanvas Partikel & Latar Belakang */
+    #bg-particles-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Overlay Lapisan Latar Belakang Global & Kartu Lirik */
+    #bg-atmosphere-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      background: var(--lyric-card-overlay);
+      transition: background 0.45s ease;
+    }
+
+    /* Panggung Utama */
+    #main-viewport {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      padding: 3.35rem 0.75rem 5.45rem 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .scene-wrapper {
+      width: 100%;
+      max-width: 1040px;
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      transform: var(--laptop-3d-transform);
+      transform-style: preserve-3d;
+      transition: transform 0.08s linear;
+    }
+
+    @media (min-width: 860px) {
+      .scene-wrapper {
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 1.15rem;
+      }
+    }
+
+    /* Rakitan Laptop 3D Neon Miring */
+    .laptop-assembly {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-style: preserve-3d;
+      flex-shrink: 1;
+    }
+
+    .laptop-lid {
+      width: 100%;
+      background: var(--bezel-color);
+      border: 2px solid var(--neon-border);
+      border-radius: 16px 16px 8px 8px;
+      padding: 9px 9px 7px 9px;
+      box-shadow:
+        0 20px 55px rgba(0, 0, 0, 0.85),
+        0 0 28px var(--neon-glow),
+        inset 0 0 14px rgba(255, 255, 255, 0.06);
+      position: relative;
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .laptop-webcam {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--neon-border);
+      box-shadow: 0 0 8px var(--neon-border);
+      margin: 0 auto 6px auto;
+    }
+
+    /* Layar Editor Kode di Dalam Laptop */
+    .laptop-screen {
+      width: 100%;
+      background-image: var(--gallery-bg-image), linear-gradient(var(--lyric-card-bg), var(--lyric-card-bg));
+      background-size: cover, cover;
+      background-position: center, center;
+      background-repeat: no-repeat, no-repeat;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      font-family: "Fira Code", monospace;
+      position: relative;
+      transition: background 0.4s ease;
+    }
+
+    .laptop-screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: var(--lyric-card-overlay);
+      z-index: 4;
+      transition: background 0.4s ease;
+    }
+
+    .editor-titlebar {
+      background: var(--titlebar-bg);
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      z-index: 5;
+    }
+
+    .traffic-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .tdot { width: 10px; height: 10px; border-radius: 50%; }
+    .tdot.r { background: #ff5f56; }
+    .tdot.y { background: #ffbd2e; }
+    .tdot.g { background: #27c93f; }
+
+    .editor-tabs {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      overflow-x: auto;
+    }
+    .etab {
+      padding: 2px 9px;
+      border-radius: 5px;
+      background: var(--tab-bg);
+      color: var(--tab-fg);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .etab.off {
+      background: transparent;
+      color: var(--c-comment);
+    }
+
+    .editor-crumb {
+      padding: 4px 12px;
+      font-size: 10.5px;
+      color: var(--c-comment);
+      background: var(--crumb-bg);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .code-viewport {
+      padding: 10px 12px;
+      font-size: clamp(11.5px, 2.2vw, 14.5px);
+      line-height: 1.58;
+      height: clamp(210px, 36vh, 340px);
+      overflow: hidden;
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .code-row {
+      display: flex;
+      align-items: center;
+      min-height: 21px;
+      padding: 0 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+      overflow: visible;
+      position: relative;
+      transition: background 0.16s ease;
+    }
+
+    .code-row.active-row {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .row-idx {
+      width: 26px;
+      flex-shrink: 0;
+      color: var(--c-comment);
+      opacity: 0.78;
+      user-select: none;
+      font-size: 11.5px;
+    }
+
+    .tok-comment { color: var(--c-comment); font-style: italic; }
+    .tok-keyword { color: var(--c-keyword); font-weight: 700; }
+    .tok-prop { color: var(--c-prop); }
+    .tok-func { color: var(--c-func); }
+    .tok-str { color: var(--c-str); }
+    .tok-num { color: var(--c-num); }
+    .tok-plain { color: var(--c-plain); }
+
+    .typing-caret {
+      display: inline-block;
+      width: 2px;
+      height: 15px;
+      margin-left: 2px;
+      background: var(--c-cursor);
+      box-shadow: 0 0 8px var(--c-cursor);
+      animation: caretBlink 0.78s infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes caretBlink {
+      50% { opacity: 0; }
+    }
+
+    .ac-popup {
+      position: absolute;
+      left: clamp(72px, 28vw, 240px);
+      top: 100%;
+      margin-top: 2px;
+      background: rgba(24, 15, 12, 0.96);
+      border: 1px solid rgba(255, 209, 102, 0.48);
+      border-radius: 6px;
+      padding: 3px 0;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.85);
+      z-index: 25;
+      font-size: 11.5px;
+      min-width: 118px;
+      pointer-events: none;
+    }
+    .ac-row {
+      padding: 2px 10px;
+      color: #f3e8ff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ac-row.sel {
+      background: rgba(255, 209, 102, 0.22);
+      color: #ffd166;
+      font-weight: 700;
+    }
+    .ac-diamond {
+      color: #ff9f43;
+      font-size: 9px;
+    }
+
+    .code-row.active-row {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .row-idx {
+      width: 26px;
+      flex-shrink: 0;
+      color: var(--c-comment);
+      opacity: 0.78;
+      user-select: none;
+      font-size: 11.5px;
+    }
+
+    .tok-comment { color: var(--c-comment); font-style: italic; }
+    .tok-keyword { color: var(--c-keyword); font-weight: 700; }
+    .tok-prop { color: var(--c-prop); }
+    .tok-func { color: var(--c-func); }
+    .tok-str { color: var(--c-str); }
+    .tok-num { color: var(--c-num); }
+    .tok-plain { color: var(--c-plain); }
+
+    .typing-caret {
+      display: inline-block;
+      width: 2px;
+      height: 15px;
+      margin-left: 2px;
+      background: var(--c-cursor);
+      box-shadow: 0 0 8px var(--c-cursor);
+      animation: caretBlink 0.78s infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes caretBlink {
+      50% { opacity: 0; }
+    }
+
+    .ac-popup {
+      position: absolute;
+      right: 12px;
+      bottom: 8px;
+      background: rgba(18, 12, 24, 0.96);
+      border: 1px solid var(--neon-border);
+      border-radius: 7px;
+      padding: 3px 0;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.75);
+      z-index: 10;
+      font-size: 11.5px;
+      min-width: 120px;
+    }
+    .ac-row {
+      padding: 2px 10px;
+      color: #d6cde6;
+    }
+    .ac-row.sel {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--c-prop);
+      font-weight: 700;
+    }
+
+    .status-pill {
+      display: inline-block;
+      margin-left: 9px;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-size: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--c-func);
+      animation: badgeIn 0.25s ease-out;
+      flex-shrink: 0;
+    }
+    .status-pill.ok { color: #2ed573; border-color: #2ed573; }
+    .status-pill.err { color: #ff4757; border-color: #ff4757; }
+
+    @keyframes badgeIn {
+      from { transform: scale(0.84); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Engsel & Bodi Bawah Keyboard/Trackpad Laptop 3D */
+    .laptop-hinge {
+      width: 82%;
+      height: 6px;
+      background: linear-gradient(90deg, #1b1224, var(--neon-border), #1b1224);
+      border-radius: 0 0 4px 4px;
+      opacity: 0.85;
+    }
+
+    .laptop-deck {
+      width: 107%;
+      height: 22px;
+      background: linear-gradient(180deg, #271b33 0%, #120b1a 72%, #09050e 100%);
+      border: 1.5px solid var(--neon-border);
+      border-top: none;
+      border-radius: 4px 4px 18px 18px;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.88), 0 0 18px var(--neon-glow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 3px 16px;
+      position: relative;
+      transform: perspective(500px) rotateX(26deg);
+      transform-origin: top center;
+    }
+
+    .deck-keys {
+      width: 74%;
+      height: 5px;
+      border-radius: 2px;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.16) 0px,
+        rgba(255, 255, 255, 0.16) 7px,
+        transparent 7px,
+        transparent 10px
+      );
+    }
+
+    .deck-trackpad {
+      width: 22%;
+      height: 5px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    /* HUD & Kontrol */
+    .hud-glass {
+      background: rgba(15, 10, 20, 0.86);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+    }
+
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: transform 0.13s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: var(--neon-border);
+    }
+    .ctrl-btn:active {
+      transform: scale(0.95);
+    }
+
+    .timeline-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15);
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .timeline-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--c-keyword), var(--c-prop), var(--c-str));
+      transition: width 0.07s linear;
+    }
+
+    body.clean-fullscreen #top-hud,
+    body.clean-fullscreen #bottom-hud,
+    body.clean-fullscreen #settings-drawer {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+    }
+    #top-hud, #bottom-hud, #settings-drawer {
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .lyric-tilt-box {
+      transform: perspective(780px) rotateX(4deg) rotateY(-6deg);
+      transform-style: preserve-3d;
+      transition: transform 0.22s ease, border-color 0.25s ease;
+    }
+    .lyric-tilt-box:hover {
+      transform: perspective(780px) rotateX(1.5deg) rotateY(-2deg);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Kanvas Partikel & Visual Latar Belakang -->
+  <canvas id="bg-particles-canvas"></canvas>
+  <div id="bg-atmosphere-overlay"></div>
+
+  <!-- Toast Notifikasi Aman -->
+  <div id="toast-banner" class="hidden fixed top-12 left-1/2 -translate-x-1/2 z-[1600] px-4 py-1.5 rounded-full hud-glass text-xs font-bold text-[#ffd166] pointer-events-none max-w-[92vw] truncate"></div>
+
+  <!-- Top HUD -->
+  <header id="top-hud" class="fixed top-2 left-3 right-3 z-30 flex items-center justify-between gap-2 pointer-events-none">
+    <div class="hud-glass px-3 py-1 rounded-full flex items-center gap-2 pointer-events-auto">
+      <span class="w-2 h-2 rounded-full bg-[#ff5e7e] animate-pulse"></span>
+      <span class="text-xs font-extrabold tracking-wide text-[#ffd166]">Project-kyn-lyrc-vidio</span>
+    </div>
+    <div class="hud-glass px-3 py-1 rounded-full flex items-center gap-2 pointer-events-auto max-w-[56vw]">
+      <span id="status-bar-label" class="text-[11px] font-mono text-[#f8f8f2] truncate">Project-kyn-lyrc-vidio • Moving On - I Will Be Fine</span>
+    </div>
+  </header>
+
+  <!-- Panggung Utama: Laptop 3D Neon Miring -->
+  <main id="main-viewport">
+    <div id="scene-wrapper" class="scene-wrapper">
+      <!-- Laptop 3D Neon Miring -->
+      <section class="laptop-assembly" id="laptop-assembly" aria-label="Laptop 3D Neon Lirik">
+        <div class="laptop-lid">
+          <div class="laptop-webcam"></div>
+          <div class="laptop-screen screen-dark" id="laptop-screen">
+            <div class="editor-titlebar">
+              <div class="traffic-dots">
+                <span class="tdot r"></span>
+                <span class="tdot y"></span>
+                <span class="tdot g"></span>
+              </div>
+              <div class="editor-tabs">
+                <span class="etab" id="editor-tab-name">movingOn.js</span>
+                <span class="etab off">memories.bak</span>
+              </div>
+              <span class="text-[10px] text-[#8c6d62] hidden sm:inline">Project-kyn-lyrc-vidio</span>
+            </div>
+
+            <div class="editor-crumb">
+              <span id="editor-breadcrumb">heartbreak &gt; src &gt; movingOn.js</span>
+              <span id="editor-clock-readout" class="text-[#ffd166] font-bold">00:00 / 00:34</span>
+            </div>
+
+            <div class="code-viewport" id="code-viewport"></div>
+          </div>
+        </div>
+        <div class="laptop-hinge"></div>
+        <div class="laptop-deck">
+          <div class="deck-keys"></div>
+          <div class="deck-trackpad"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Panel Pengaturan (Drawer) -->
+  <section id="settings-drawer" class="hidden fixed bottom-24 left-3 right-3 sm:left-auto sm:right-4 sm:w-[440px] z-40 hud-glass rounded-2xl p-3 flex flex-col gap-2.5 max-h-[70vh] overflow-y-auto no-scrollbar">
+    <div class="flex items-center justify-between">
+      <span class="text-xs font-extrabold text-[#ffd166]">🎛️ Pengaturan Studio • Project-kyn-lyrc-vidio</span>
+      <button id="close-drawer-btn" type="button" class="w-6 h-6 rounded-full ctrl-btn text-xs font-bold">✕</button>
+    </div>
+
+    <div class="bg-white/5 p-2 rounded-xl border border-white/10 flex items-center justify-between gap-2">
+      <span class="text-[11px] font-bold text-[#7bed9f]">🎨 Auto Ganti Tema Otomatis</span>
+      <span class="px-2 py-0.5 rounded-full bg-[#7bed9f]/15 border border-[#7bed9f]/40 text-[10px] font-mono text-[#7bed9f]">AKTIF OTOMATIS</span>
+    </div>
+
+    <!-- Ganti Background + Kartu Lirik + Overlay -->
+    <div class="bg-white/5 p-2 rounded-xl border border-white/10 flex flex-col gap-1.5">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-bold text-[#ff9f43]">🌌 Background + Kartu Lirik &amp; Overlay</span>
+        <span id="bg-back-label" class="text-[10px] font-mono text-[#ffd166]">Partikel Konfeti</span>
+      </div>
+      <div class="grid grid-cols-3 gap-1">
+        <button type="button" data-back-bg="confetti" class="back-bg-btn px-2 py-1 rounded-lg bg-[#ff5e7e]/25 border border-[#ff5e7e] text-[10px] font-bold text-[#ffd166] truncate">🎊 Konfeti</button>
+        <button type="button" data-back-bg="rain" class="back-bg-btn px-2 py-1 rounded-lg ctrl-btn text-[10px] font-bold text-[#f8f8f2] truncate">🌧️ Hujan Bokeh</button>
+        <button type="button" data-back-bg="galaxy" class="back-bg-btn px-2 py-1 rounded-lg ctrl-btn text-[10px] font-bold text-[#f8f8f2] truncate">✨ Bintang Galaksi</button>
+        <button type="button" data-back-bg="grid" class="back-bg-btn px-2 py-1 rounded-lg ctrl-btn text-[10px] font-bold text-[#f8f8f2] truncate">🌐 Grid Cyber</button>
+        <button type="button" data-back-bg="aurora" class="back-bg-btn px-2 py-1 rounded-lg ctrl-btn text-[10px] font-bold text-[#f8f8f2] truncate">🌈 Aurora</button>
+        <button type="button" data-back-bg="code" class="back-bg-btn px-2 py-1 rounded-lg ctrl-btn text-[10px] font-bold text-[#f8f8f2] truncate">💻 Kode Melayang</button>
+      </div>
+    <!-- Ganti Background dari Galeri + Kartu Lirik & Overlay -->
+    <div class="bg-white/5 p-2.5 rounded-xl border border-white/10 flex flex-col gap-2">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-bold text-[#ff9f43]">🖼️ Background Galeri + Kartu Lirik &amp; Overlay</span>
+        <span id="bg-gallery-label" class="text-[10px] font-mono text-[#ffd166] truncate">Default</span>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5">
+        <label class="px-2.5 py-1.5 rounded-xl bg-[#ff5e7e]/25 border border-[#ff5e7e] text-[10.5px] font-bold text-[#ffd166] text-center cursor-pointer truncate">
+          📂 Pilih Foto Galeri
+          <input id="gallery-bg-input" type="file" accept="image/*" class="hidden" />
+        </label>
+        <button id="clear-gallery-bg-btn" type="button" class="px-2.5 py-1.5 rounded-xl ctrl-btn text-[10.5px] font-bold text-[#f8f8f2] truncate">
+          ♻️ Reset Default
+        </button>
+      </div>
+    </div>
+
+    <!-- Kamera 3D Zoom & Geser Kiri-Kanan Otomatis -->
+    <div class="bg-white/5 p-2 rounded-xl border border-white/10 flex flex-col gap-1.5">
+      <div class="flex items-center justify-between gap-1.5">
+        <span class="text-[11px] font-bold text-[#7bed9f]">🎬 Kamera 3D Auto-Zoom &amp; Ikut Lirik</span>
+        <span class="text-[10px] font-mono text-[#00f5ff]">3D AKTIF</span>
+      </div>
+      <div class="flex items-center justify-between gap-1 pt-0.5">
+        <span class="text-[10px] text-[#cbbff0]">Reset Sudut 3D:</span>
+        <button id="reset-3d-btn" type="button" class="px-2.5 h-6 rounded ctrl-btn text-[10px] font-bold text-[#7bed9f]">Reset 3D</button>
+      </div>
+    </div>
+
+    <!-- Volume Audio -->
+    <div class="bg-white/5 p-2 rounded-xl border border-white/10 flex flex-col gap-1.5">
+      <div class="flex items-center justify-between gap-1">
+        <span class="text-[11px] font-bold text-[#7bed9f]">🔊 Volume Audio</span>
+        <span id="volume-label" class="text-[10px] font-mono text-[#7bed9f]">85%</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <input id="volume-slider" type="range" min="0" max="100" value="85" class="flex-1 accent-[#7bed9f] cursor-pointer" />
+      </div>
+    </div>
+
+    <!-- Aksi Cepat -->
+    <div class="grid grid-cols-4 gap-1">
+      <button id="open-search-drawer-btn" type="button" class="px-1.5 py-1.5 rounded-xl ctrl-btn text-[10px] font-bold text-[#00f5ff] truncate">
+        🎵 Cari Musik
+      </button>
+      <label class="px-1.5 py-1.5 rounded-xl ctrl-btn text-[10px] font-bold text-[#ffd166] text-center cursor-pointer truncate">
+        🎧 Impor MP3
+        <input id="audio-file-input" type="file" accept="audio/*" class="hidden" />
+      </label>
+      <button id="open-edit-drawer-btn" type="button" class="px-1.5 py-1.5 rounded-xl ctrl-btn text-[10px] font-bold text-[#ff5e7e] truncate">
+        ✏️ Edit Lirik
+      </button>
+      <button id="open-gen-drawer-btn" type="button" class="px-1.5 py-1.5 rounded-xl ctrl-btn text-[10px] font-bold text-[#7bed9f] truncate">
+        ✨ Generator
+      </button>
+    </div>
+
+    <div class="flex items-center justify-between text-[10px] text-[#b9a39b] gap-2 px-0.5">
+      <span class="truncate">Seret layar untuk putar 3D. Double-tap/klik 2x keluar layar penuh.</span>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="https://lrclib.net" target="_blank" rel="noopener noreferrer" class="text-[#00f5ff] underline font-bold">LRCLIB.net ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom HUD -->
+  <footer id="bottom-hud" class="fixed bottom-2 left-3 right-3 z-30 max-w-3xl mx-auto pointer-events-none">
+    <div class="hud-glass p-2 rounded-2xl flex flex-col gap-1.5 pointer-events-auto">
+      <div class="px-1.5 flex items-center gap-2 text-[10px] font-mono text-[#d8c8c2]">
+        <span id="scrubber-now" class="w-9 text-left text-[#ffd166] font-bold">00:00</span>
+        <div id="timeline-rail" class="timeline-track flex-1" title="Klik timeline untuk lompat waktu">
+          <div id="timeline-fill" class="timeline-fill"></div>
+        </div>
+        <span id="scrubber-total" class="w-9 text-right text-[#ff5e7e] font-bold">00:34</span>
+      </div>
+
+      <div class="flex items-center justify-between gap-1 flex-wrap">
+        <div class="flex items-center gap-1">
+          <button id="btn-mulai" type="button" class="px-3 py-2 rounded-lg bg-[#ff5e7e] text-white font-extrabold text-xs shadow active:scale-95 transition">
+            ▶️ Mulai
+          </button>
+          <button id="btn-ulang" type="button" class="px-2 py-2 rounded-lg ctrl-btn text-[11px] font-bold text-[#ffd166]" title="Ulangi dari awal">
+            🔄
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1">
+          <button id="btn-quick-search" type="button" class="px-2.5 py-2 rounded-lg ctrl-btn text-[10px] font-bold text-[#00f5ff]" title="Cari Musik & Auto-Sinkron Lirik">
+            🎵 Cari Musik &amp; Lirik
+          </button>
+          <button id="btn-toggle-drawer" type="button" class="px-2.5 py-2 rounded-lg ctrl-btn text-xs font-bold text-[#f8f8f2]" title="Background, Overlay &amp; Audio">
+            🎛️
+          </button>
+          <button id="btn-record" type="button" class="px-3 py-2 rounded-lg bg-[#ffd166] text-[#180f0c] font-extrabold text-xs shadow active:scale-95 transition">
+            ⏺️ Rekam
+          </button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: Cari Musik + Auto-Sinkron Lirik -->
+  <div id="search-modal" class="hidden fixed inset-0 z-[1000] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hud-glass w-full max-w-lg rounded-2xl p-4 flex flex-col gap-3 max-h-[90vh]">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-sm font-extrabold text-[#ffd166]">🎵 Cari Musik &amp; Auto-Sinkron Lirik</h2>
+        <div class="flex items-center gap-1.5">
+          <a href="https://lrclib.net" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg ctrl-btn text-[10px] font-bold text-[#00f5ff]">LRCLIB ↗</a>
+          <button id="close-search-modal" type="button" class="w-7 h-7 rounded-lg ctrl-btn text-xs font-bold">✕</button>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <input id="search-query-input" type="text" value="Setelah Hujan" placeholder="Cari judul lagu atau artis (otomatis cari audio + lirik sinkron)..." class="flex-1 px-3 py-2 rounded-xl bg-[#140c09] border border-white/20 text-xs text-[#f8f8f2] focus:outline-none focus:border-[#ff5e7e]" />
+        <button id="search-go-btn" type="button" class="px-4 py-2 rounded-xl bg-[#ff5e7e] text-white font-bold text-xs">Cari</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1.5">
+        <button type="button" data-search-tab="combined" class="search-tab-btn py-1.5 px-2 rounded-xl bg-[#ff5e7e]/25 border border-[#ff5e7e] text-[10.5px] font-bold text-[#ffd166] truncate">
+          ⚡ Musik + Auto Lirik
+        </button>
+        <button type="button" data-search-tab="music" class="search-tab-btn py-1.5 px-2 rounded-xl ctrl-btn text-[10.5px] font-bold text-[#f8f8f2] truncate">
+          🎧 Lagu (Endpoint 2)
+        </button>
+        <button type="button" data-search-tab="lyrics" class="search-tab-btn py-1.5 px-2 rounded-xl ctrl-btn text-[10.5px] font-bold text-[#f8f8f2] truncate">
+          📝 Lirik (LRCLIB)
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-[10px] text-[#cbbff0]">Mood / Cepat:</span>
+        <button type="button" data-quick-lrc="Setelah Hujan" class="quick-lrc-chip px-2.5 py-0.5 rounded-full ctrl-btn text-[10px] text-[#ffd166]">Senang • Setelah Hujan</button>
+        <button type="button" data-quick-lrc="I Want to Live Borislav Slavov" class="quick-lrc-chip px-2.5 py-0.5 rounded-full ctrl-btn text-[10px] text-[#00f5ff]">I Want to Live</button>
+        <button type="button" data-quick-lrc="Acoustic Chill" class="quick-lrc-chip px-2.5 py-0.5 rounded-full ctrl-btn text-[10px] text-[#7bed9f]">Bersantai</button>
+        <button type="button" data-quick-lrc="Aitakatta" class="quick-lrc-chip px-2.5 py-0.5 rounded-full ctrl-btn text-[10px] text-[#ff9f43]">Aitakatta</button>
+      </div>
+
+      <div id="search-status-msg" class="text-[11px] text-[#cbbff0]">Siap mencari lagu dari Endpoint 2 sekaligus menyinkronkan liriknya dari LRCLIB.</div>
+      <div id="search-results-container" class="flex flex-col gap-2 overflow-y-auto max-h-[48vh] pr-1"></div>
+      <div id="search-lyric-preview-box" class="hidden lyric-tilt-box p-2.5 rounded-xl bg-black/55 border border-[#ff5e7e]/50 flex flex-col gap-1 max-h-40 overflow-y-auto shadow-lg">
+        <div class="flex items-center justify-between text-[10px] font-mono text-[#ffd166]">
+          <span id="search-lyric-preview-title">Pratinjau Lirik Sinkron</span>
+          <button id="toggle-search-lyric-preview" type="button" class="text-[#00f5ff] underline">Sembunyikan</button>
+        </div>
+        <div id="search-lyric-preview-list" class="flex flex-col gap-0.5 text-[10.5px] font-mono text-[#e9e2f8]"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Edit Lirik Kode -->
+  <div id="edit-modal" class="hidden fixed inset-0 z-[1000] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hud-glass w-full max-w-lg rounded-2xl p-4 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-extrabold text-[#ff5e7e]">✏️ Edit Lirik Kode</h2>
+        <button id="close-edit-modal" type="button" class="w-7 h-7 rounded-lg ctrl-btn text-xs font-bold">✕</button>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        <button id="preset-moving-on-btn" type="button" class="px-2.5 py-1 rounded-lg ctrl-btn text-[10px] font-bold text-[#ffd166]">Moving On</button>
+        <button id="preset-setelah-hujan-btn" type="button" class="px-2.5 py-1 rounded-lg ctrl-btn text-[10px] font-bold text-[#7bed9f]">Setelah Hujan</button>
+        <button id="preset-iwanttolive-btn" type="button" class="px-2.5 py-1 rounded-lg ctrl-btn text-[10px] font-bold text-[#00f5ff]">I Want to Live</button>
+      </div>
+      <textarea id="edit-lyrics-textarea" rows="8" class="w-full p-2.5 rounded-xl bg-[#140c09] border border-white/20 text-[11px] font-mono text-[#f8f8f2] focus:outline-none focus:border-[#ff5e7e]"></textarea>
+      <button id="save-edited-lyrics-btn" type="button" class="w-full py-2.5 rounded-xl bg-[#ff5e7e] text-white font-extrabold text-xs">
+        Simpan Lirik
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Generator Lirik Kode Cepat -->
+  <div id="gen-modal" class="hidden fixed inset-0 z-[1000] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hud-glass w-full max-w-md rounded-2xl p-4 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-extrabold text-[#7bed9f]">✨ Generator Lirik Kode Cepat</h2>
+        <button id="close-gen-modal" type="button" class="w-7 h-7 rounded-lg ctrl-btn text-xs font-bold">✕</button>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label class="text-[11px] text-[#cbbff0]">Judul / Topik Lagu</label>
+        <input id="gen-title-input" type="text" value="Moving On - I Will Be Fine" class="px-3 py-2 rounded-xl bg-[#140c09] border border-white/20 text-xs text-[#f8f8f2] focus:outline-none focus:border-[#ff5e7e]" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div class="flex flex-col gap-1">
+          <label class="text-[11px] text-[#cbbff0]">Nuansa</label>
+          <select id="gen-mood-select" class="px-3 py-2 rounded-xl bg-[#140c09] border border-white/20 text-xs text-[#f8f8f2]">
+            <option value="moving">Moving On (I Will Be Fine)</option>
+            <option value="rain">Setelah Hujan (Indie Folk)</option>
+            <option value="iwanttolive">I Want to Live (BG3)</option>
+            <option value="neon">Malam Neon &amp; Semangat</option>
+          </select>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="text-[11px] text-[#cbbff0]">Tempo (BPM)</label>
+          <input id="gen-bpm-input" type="number" min="60" max="180" value="112" class="px-3 py-2 rounded-xl bg-[#140c09] border border-white/20 text-xs text-[#f8f8f2]" />
+        </div>
+      </div>
+
+      <button id="run-gen-btn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#ff5e7e] via-[#ffd166] to-[#7bed9f] text-[#140c09] font-extrabold text-xs">
+        Generate &amp; Terapkan
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Pratinjau, Unduh & Simpan Video -->
+  <div id="video-modal" class="hidden fixed inset-0 z-[1100] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hud-glass w-full max-w-md rounded-2xl p-4 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-extrabold text-[#ffd166]">🎬 Hasil Video • Project-kyn-lyrc-vidio</h2>
+        <button id="close-video-modal" type="button" class="w-7 h-7 rounded-lg ctrl-btn text-xs font-bold">✕</button>
+      </div>
+      <video id="recorded-video-el" controls playsinline class="w-full rounded-xl bg-black max-h-[52vh] border border-white/15"></video>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="download-video-btn" type="button" class="py-2 px-3 rounded-xl bg-[#7bed9f] text-[#120b10] font-extrabold text-xs text-center">
+          ⬇️ Unduh Video
+        </button>
+        <button id="save-share-video-btn" type="button" class="py-2 px-3 rounded-xl bg-[#ff5e7e] text-white font-extrabold text-xs">
+          💾 Simpan Video
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="stream-audio-el"></audio>
+
+  <script>
+    // =========================================================================
+    // 1. UTILITAS TOAST & ESCAPE HTML
+    // =========================================================================
+    const toastBanner = document.getElementById("toast-banner");
+    let toastTimeout = null;
+
+    function showToast(msg) {
+      if (!toastBanner) return;
+      toastBanner.textContent = String(msg || "");
+      toastBanner.classList.remove("hidden");
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastBanner.classList.add("hidden");
+      }, 2400);
+    }
+
+    function escHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    // =========================================================================
+    // 2. PRESET LIRIK KODE ("Moving On", "Setelah Hujan", "I Want to Live")
+    // =========================================================================
+    const MOVING_ON_PRESET = [
+      { start: 0.0, end: 1.5, text: "// Moving On - I Will Be Fine", type: "comment", instant: true },
+      { start: 1.5, end: 3.6, text: "delete memory.archive;", badge: "✓ cache cleared", badgeClass: "ok" },
+      { start: 3.6, end: 4.5, text: "" },
+      { start: 4.5, end: 6.8, text: "sa.hapus(semua, ni.moment);", ac: ["hapus", "moment", "semua"] },
+      { start: 6.8, end: 9.0, text: "berhenti(disini); // done", ac: ["berhenti", "disini"] },
+      { start: 9.0, end: 11.4, text: "sa.harap(stop.calling);", badge: "🚫 status: blocked (no more calls)", badgeClass: "err", ac: ["harap", "calling"] },
+      { start: 11.4, end: 13.8, text: 'const i = will.be("fine");', badge: "✓ status: 200 OK", badgeClass: "ok", ac: ["will", "fine"] },
+      { start: 13.8, end: 14.8, text: "" },
+      { start: 14.8, end: 17.1, text: "if (saat.ko(gandeng, yang.lain)) {", ac: ["gandeng", "lain"] },
+      { start: 17.1, end: 19.4, text: "  return i.will(be.fine);", ac: ["fine"] },
+      { start: 19.4, end: 20.5, text: "}" },
+      { start: 20.5, end: 22.8, text: "ikut.ko(pu.cara, main);", ac: ["cara", "main"] },
+      { start: 22.8, end: 25.0, text: "let omong = kosong;", badge: "✗ empty promises", badgeClass: "err", ac: ["kosong"] },
+      { start: 25.0, end: 27.3, text: "apa.yang(ko.bikin);", ac: ["yang", "bikin"] },
+      { start: 27.3, end: 29.6, text: "tong.su(kosong);", badge: "{ trust: 0 } 💔", badgeClass: "err", ac: ["kosong"] },
+      { start: 29.6, end: 31.8, text: "barang.ko(yang.bikin);", ac: ["barang", "bikin"] },
+      { start: 31.8, end: 34.0, text: 'console.log("asikk", ee);', badge: "🔥", badgeClass: "ok", ac: ["asikk", "ee"] }
+    ];
+
+    const SETELAH_HUJAN_PRESET = [
+      { start: 0.0, end: 1.8, text: "// Setelah Hujan — ruang untuk tumbuh", type: "comment", instant: true },
+      { start: 1.8, end: 4.5, text: 'const langit = mendung.reda("perlahan");', badge: "🌧️ hujan reda", badgeClass: "ok", ac: ["reda", "perlahan"] },
+      { start: 4.5, end: 7.4, text: 'let jejak = simpan.dalam("kenangan");', ac: ["simpan", "kenangan"] },
+      { start: 7.4, end: 10.3, text: "if (langkah.kita !== searah) {", ac: ["langkah", "searah"] },
+      { start: 10.3, end: 13.4, text: '  lepaskan(genggaman, { dengan: "ikhlasku" });', badge: "✓ ikhlas", badgeClass: "ok", ac: ["ikhlasku"] },
+      { start: 13.4, end: 16.5, text: '  return ruang.baru("untuk_tumbuh");', ac: ["ruang", "tumbuh"] },
+      { start: 16.5, end: 17.6, text: "}" },
+      { start: 17.6, end: 20.6, text: "const hujan = telah.berhenti();", ac: ["berhenti"] },
+      { start: 20.6, end: 23.6, text: "ajar.hati(untuk.memaafkan);", ac: ["hati", "memaafkan"] },
+      { start: 23.6, end: 26.8, text: 'console.log("selamat bertumbuh.");', badge: "🌱 tumbuh", badgeClass: "ok" }
+    ];
+
+    const I_WANT_TO_LIVE_PRESET = [
+      { start: 0.0, end: 17.12, text: "// I Want to Live — Borislav Slavov (BG3)", type: "comment", instant: true },
+      { start: 17.12, end: 22.4, text: 'let breath = feel.upon("my.neck");', badge: "00:17.12", badgeClass: "ok", ac: ["breath", "neck"] },
+      { start: 22.4, end: 28.0, text: "const shadows = whisper.in(the.dark);", ac: ["shadows", "dark"] },
+      { start: 28.0, end: 34.0, text: "if (hope.still.burns()) { return live(); }", badge: "✓ alive", badgeClass: "ok", ac: ["hope", "live"] },
+      { start: 34.0, end: 200.3, text: "// [verse & chorus synced automatically]", type: "comment", instant: true },
+      { start: 200.31, end: 205.72, text: 'console.log("The clock won\'t stop", "and this is what we get");', badge: "🔥 finale", badgeClass: "ok" }
+    ];
+
+    function normalizeLyricList(rawList) {
+      let cursor = 0;
+      return rawList.map((row) => {
+        const hasStart = typeof row.start === "number" && !Number.isNaN(row.start);
+        const start = hasStart ? Math.max(0, row.start) : cursor;
+        const dur = typeof row.duration === "number" && !Number.isNaN(row.duration)
+          ? row.duration
+          : (typeof row.end === "number" && !Number.isNaN(row.end) ? Math.max(0.35, row.end - start) : 2.4);
+        const safeDur = row.instant ? Math.max(0.3, dur) : Math.max(0.6, dur);
+        const end = typeof row.end === "number" && !Number.isNaN(row.end) && row.end > start ? row.end : start + safeDur;
+        cursor = end;
+        return {
+          start,
+          end,
+          duration: Math.max(0.3, end - start),
+          text: String(row.text || ""),
+          type: row.type || (String(row.text || "").trim().startsWith("//") ? "comment" : ""),
+          instant: Boolean(row.instant),
+          badge: row.badge ? String(row.badge) : "",
+          badgeClass: row.badgeClass || "ok",
+          ac: Array.isArray(row.ac) ? row.ac : []
+        };
+      });
+    }
+
+    function highlightSyntax(str) {
+      const raw = String(str || "");
+      if (raw.trim().startsWith("//")) {
+        return `<span class="tok-comment">${escHtml(raw)}</span>`;
+      }
+      const keywords = new Set(["delete", "const", "if", "else", "return", "let", "var", "function"]);
+      const parts = raw.split(/(\s+|"[^"]*"|'[^']*'|\b(?:delete|const|if|else|return|let|var|function)\b|\b\d+(?:\.\d+)?\b|[(){}\[\];,.=<>!+-]+|\b[a-zA-Z_$][\w$]*\b)/g).filter(Boolean);
+
+      return parts.map((tok, i) => {
+        if (/^\s+$/.test(tok)) return escHtml(tok);
+        if (/^["']/.test(tok)) return `<span class="tok-str">${escHtml(tok)}</span>`;
+        if (keywords.has(tok)) return `<span class="tok-keyword">${escHtml(tok)}</span>`;
+        if (/^\d+(?:\.\d+)?$/.test(tok)) return `<span class="tok-num">${escHtml(tok)}</span>`;
+        const nextTok = parts[i + 1] || "";
+        if (/^[a-zA-Z_$][\w$]*$/.test(tok) && nextTok.trim().startsWith("(")) {
+          return `<span class="tok-func">${escHtml(tok)}</span>`;
+        }
+        if (/^[a-zA-Z_$][\w$]*$/.test(tok)) {
+          return `<span class="tok-prop">${escHtml(tok)}</span>`;
+        }
+        return `<span class="tok-plain">${escHtml(tok)}</span>`;
+      }).join("");
+    }
+
+    function cleanRawLyricText(rawText) {
+      let cleaned = String(rawText || "").trim();
+      const wrappedMatch = cleaned.match(/^lyric\.line\(\s*(["'])([\s\S]*)\1\s*\)\s*;?$/);
+      if (wrappedMatch) {
+        cleaned = wrappedMatch[2];
+      }
+      return cleaned
+        .replace(/\\"/g, '"')
+        .replace(/\\'/g, "'")
+        .replace(/\\n/g, " ")
+        .trim();
+    }
+
+    function parseLrcToCodeRows(lrcText, title, artist, fallbackDur) {
+      const raw = String(lrcText || "").trim();
+      const lines = raw.split(/\r?\n/).filter((l) => l.trim().length > 0);
+      const parsed = [];
+
+      for (const line of lines) {
+        const match = line.match(/^\[(\d{1,3}):(\d{2}(?:\.\d{1,3})?)\]\s*(.*)$/);
+        if (match) {
+          const mins = parseInt(match[1], 10) || 0;
+          const secs = parseFloat(match[2]) || 0;
+          const startSec = mins * 60 + secs;
+          const textContent = cleanRawLyricText(match[3] || "");
+          if (textContent) {
+            parsed.push({
+              start: startSec,
+              text: textContent
+            });
+          }
+        }
+      }
+
+      if (parsed.length > 0) {
+        return normalizeLyricList(parsed.map((item, idx) => {
+          const nextStart = idx < parsed.length - 1
+            ? Math.max(item.start + 0.8, parsed[idx + 1].start)
+            : Math.max(item.start + 3.2, Number(fallbackDur) || item.start + 3.2);
+          return {
+            start: item.start,
+            end: nextStart,
+            text: item.text
+          };
+        }));
+      }
+
+      const plainLines = lines.slice(0, 12);
+      const dur = Math.max(15, Number(fallbackDur) || 34);
+      const step = dur / Math.max(1, plainLines.length);
+      return normalizeLyricList([
+        { start: 0, end: Math.min(2, step), text: `// ${title || "Track"} — ${artist || "Artist"}`, type: "comment", instant: true },
+        ...plainLines.map((txt, i) => ({
+          start: Number((i * step).toFixed(2)),
+          end: Number(((i + 1) * step).toFixed(2)),
+          text: cleanRawLyricText(txt).slice(0, 78)
+        }))
+      ]);
+    }
+
+    // =========================================================================
+    // 3. 58 KARTU MEMBER JKT48 (SVG ARTWORK LOKAL)
+    // =========================================================================
+    function makeMemberFallbackSvg(num, c1, c2, accent) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${c1}"/>
+            <stop offset="100%" stop-color="${c2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="480" height="360" fill="url(#g)"/>
+        <circle cx="240" cy="144" r="92" fill="none" stroke="${accent}" stroke-width="5" opacity="0.65"/>
+        <circle cx="240" cy="130" r="44" fill="#ffe4d6"/>
+        <path d="M194 122 C194 78, 286 78, 286 122 C286 103, 265 95, 240 95 C215 95, 194 103, 194 122 Z" fill="${accent}"/>
+        <circle cx="224" cy="132" r="5" fill="#1b0e29"/>
+        <circle cx="256" cy="132" r="5" fill="#1b0e29"/>
+        <path d="M229 149 Q240 159 251 149" stroke="#c0395b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path d="M160 274 C168 218, 312 218, 320 274 Z" fill="#ffffff" opacity="0.92"/>
+        <rect x="34" y="294" width="412" height="44" rx="12" fill="rgba(12,6,22,0.78)"/>
+        <text x="52" y="322" font-family="Inter, sans-serif" font-size="18" font-weight="800" fill="#ffffff">Member JKT48 #${num}</text>
+        <text x="428" y="322" text-anchor="end" font-family="Fira Code, monospace" font-size="14" fill="${accent}">${String(num).padStart(2, "0")}/58</text>
+      </svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    function createMemberCollection() {
+      const tags = ["🎀 Sparkle Beat", "🌸 Sweet Melody", "💫 Starlight", "🦋 Dream Vibe", "🍓 Pop Chorus", "🌈 Neon Finale"];
+      const tlStickers = ["🎀✨", "🌸🎶", "💫💖", "🦋✨", "🍓🎀", "🌈✨"];
+      const brStickers = ["💖🌸", "✨🦋", "🎀🌈", "🌸🎶", "💫💖", "🎀🎶"];
+      const cols = [
+        ["#2b1048", "#ff4d8d", "#00f5ff"],
+        ["#161b48", "#6c5ce7", "#ffd166"],
+        ["#421129", "#ff7b54", "#7bed9f"],
+        ["#103242", "#00b4d8", "#ff9ff3"]
+      ];
+      return Array.from({ length: 58 }, (_, idx) => {
+        const num = idx + 1;
+        const p = cols[idx % cols.length];
+        const art = makeMemberFallbackSvg(num, p[0], p[1], p[2]);
+        return {
+          name: `Member JKT48 #${num}`,
+          tag: tags[idx % tags.length],
+          tl: tlStickers[idx % tlStickers.length],
+          br: brStickers[idx % brStickers.length],
+          src: art,
+          fallback: art
+        };
+      });
+    }
+
+    // =========================================================================
+    // 4. 12 TEMA WARNA ESTETIK
+    // =========================================================================
+    const TWELVE_THEMES = [
+      {
+        name: "01. Warm Ember",
+        bg: "radial-gradient(circle at center, #26140c 0%, #0d0705 100%)",
+        bezel: "#180f0c",
+        neon: "#ff5e7e",
+        glow: "rgba(255, 94, 126, 0.32)",
+        screenBg: "rgba(24, 15, 12, 0.94)",
+        titleBg: "#1f130f",
+        crumbBg: "#190f0c",
+        tabBg: "#2e1c16",
+        tabFg: "#ffd166",
+        comment: "#8c6d62",
+        keyword: "#ff5e7e",
+        prop: "#ffd166",
+        func: "#ff9f43",
+        str: "#7bed9f",
+        num: "#70a1ff",
+        plain: "#f8f8f2",
+        cursor: "#ffd166",
+        dots: ["#ff5e7e", "#ffd166", "#7bed9f", "#70a1ff", "#ff9f43"]
+      },
+      {
+        name: "02. Cyber Cyan",
+        bg: "radial-gradient(circle at center, #082336 0%, #040814 100%)",
+        bezel: "#0b1726",
+        neon: "#00f5ff",
+        glow: "rgba(0, 245, 255, 0.36)",
+        screenBg: "rgba(9, 20, 34, 0.94)",
+        titleBg: "#0d1c30",
+        crumbBg: "#091524",
+        tabBg: "#132c4a",
+        tabFg: "#00f5ff",
+        comment: "#6f96b8",
+        keyword: "#ff4da6",
+        prop: "#00f5ff",
+        func: "#a3ff12",
+        str: "#fde047",
+        num: "#38bdf8",
+        plain: "#f0f9ff",
+        cursor: "#00f5ff",
+        dots: ["#00f5ff", "#ff4da6", "#a3ff12", "#fde047"]
+      },
+      {
+        name: "03. Sakura Pink",
+        bg: "radial-gradient(circle at center, #381229 0%, #0a030c 100%)",
+        bezel: "#210c19",
+        neon: "#f472b6",
+        glow: "rgba(244, 114, 182, 0.35)",
+        screenBg: "rgba(29, 12, 24, 0.94)",
+        titleBg: "#240e1d",
+        crumbBg: "#1c0a16",
+        tabBg: "#3d1730",
+        tabFg: "#f9a8d4",
+        comment: "#a87a96",
+        keyword: "#f472b6",
+        prop: "#fde047",
+        func: "#fda4af",
+        str: "#86efac",
+        num: "#93c5fd",
+        plain: "#fff1f7",
+        cursor: "#f472b6",
+        dots: ["#f472b6", "#fda4af", "#fde047", "#86efac"]
+      },
+      {
+        name: "04. Emerald Matrix",
+        bg: "radial-gradient(circle at center, #082b1d 0%, #020a07 100%)",
+        bezel: "#071f15",
+        neon: "#10b981",
+        glow: "rgba(16, 185, 129, 0.34)",
+        screenBg: "rgba(8, 26, 18, 0.95)",
+        titleBg: "#072016",
+        crumbBg: "#051810",
+        tabBg: "#0e3826",
+        tabFg: "#a3e635",
+        comment: "#6a9984",
+        keyword: "#10b981",
+        prop: "#bbf7d0",
+        func: "#34d399",
+        str: "#67e8f9",
+        num: "#fde047",
+        plain: "#ecfdf5",
+        cursor: "#a3e635",
+        dots: ["#10b981", "#a3e635", "#67e8f9", "#fde047"]
+      },
+      {
+        name: "05. Sunset Gold",
+        bg: "radial-gradient(circle at center, #381b0c 0%, #0d0504 100%)",
+        bezel: "#211108",
+        neon: "#fbbf24",
+        glow: "rgba(251, 191, 36, 0.34)",
+        screenBg: "rgba(28, 16, 10, 0.94)",
+        titleBg: "#24140c",
+        crumbBg: "#1c0f08",
+        tabBg: "#3d2213",
+        tabFg: "#fbbf24",
+        comment: "#a38368",
+        keyword: "#fb7185",
+        prop: "#fde047",
+        func: "#fb923c",
+        str: "#86efac",
+        num: "#60a5fa",
+        plain: "#fffbeb",
+        cursor: "#fbbf24",
+        dots: ["#fbbf24", "#fb7185", "#fb923c", "#86efac"]
+      },
+      {
+        name: "06. Violet Neon",
+        bg: "radial-gradient(circle at center, #251042 0%, #07030f 100%)",
+        bezel: "#160b29",
+        neon: "#c084fc",
+        glow: "rgba(192, 132, 252, 0.36)",
+        screenBg: "rgba(21, 12, 36, 0.94)",
+        titleBg: "#1a0e2e",
+        crumbBg: "#140a24",
+        tabBg: "#2c174d",
+        tabFg: "#a3ff12",
+        comment: "#957dc2",
+        keyword: "#c084fc",
+        prop: "#a3ff12",
+        func: "#f472b6",
+        str: "#38bdf8",
+        num: "#fde047",
+        plain: "#faf5ff",
+        cursor: "#a3ff12",
+        dots: ["#c084fc", "#a3ff12", "#38bdf8", "#fde047"]
+      },
+      {
+        name: "07. Ocean Deep",
+        bg: "radial-gradient(circle at center, #0d2542 0%, #040812 100%)",
+        bezel: "#09172b",
+        neon: "#38bdf8",
+        glow: "rgba(56, 189, 248, 0.34)",
+        screenBg: "rgba(11, 22, 38, 0.94)",
+        titleBg: "#0b1a30",
+        crumbBg: "#081426",
+        tabBg: "#142e4f",
+        tabFg: "#38bdf8",
+        comment: "#7996bd",
+        keyword: "#818cf8",
+        prop: "#bae6fd",
+        func: "#60a5fa",
+        str: "#a7f3d0",
+        num: "#facc15",
+        plain: "#f0f9ff",
+        cursor: "#38bdf8",
+        dots: ["#38bdf8", "#818cf8", "#a7f3d0", "#facc15"]
+      },
+      {
+        name: "08. Crimson Rose",
+        bg: "radial-gradient(circle at center, #3b0d19 0%, #0a0206 100%)",
+        bezel: "#210810",
+        neon: "#fb7185",
+        glow: "rgba(251, 113, 133, 0.36)",
+        screenBg: "rgba(32, 10, 16, 0.94)",
+        titleBg: "#280b13",
+        crumbBg: "#1f080e",
+        tabBg: "#42121f",
+        tabFg: "#facc15",
+        comment: "#a87684",
+        keyword: "#fb7185",
+        prop: "#fecdd3",
+        func: "#fb923c",
+        str: "#a3e635",
+        num: "#38bdf8",
+        plain: "#fff1f2",
+        cursor: "#facc15",
+        dots: ["#fb7185", "#facc15", "#a3e635", "#38bdf8"]
+      },
+      {
+        name: "09. Arctic Frost",
+        bg: "radial-gradient(circle at center, #142c3b 0%, #060b14 100%)",
+        bezel: "#0e1e29",
+        neon: "#7dd3fc",
+        glow: "rgba(125, 211, 252, 0.34)",
+        screenBg: "rgba(14, 27, 38, 0.94)",
+        titleBg: "#10212e",
+        crumbBg: "#0c1924",
+        tabBg: "#1b374d",
+        tabFg: "#bae6fd",
+        comment: "#83a4bd",
+        keyword: "#7dd3fc",
+        prop: "#e0f2fe",
+        func: "#5eead4",
+        str: "#fde68a",
+        num: "#f472b6",
+        plain: "#f8fafc",
+        cursor: "#7dd3fc",
+        dots: ["#7dd3fc", "#5eead4", "#fde68a", "#f472b6"]
+      },
+      {
+        name: "10. Matcha Latte",
+        bg: "radial-gradient(circle at center, #1b2e1e 0%, #070d08 100%)",
+        bezel: "#121f14",
+        neon: "#86efac",
+        glow: "rgba(134, 239, 172, 0.32)",
+        screenBg: "rgba(18, 31, 20, 0.94)",
+        titleBg: "#152417",
+        crumbBg: "#101c12",
+        tabBg: "#233d27",
+        tabFg: "#bbf7d0",
+        comment: "#7fa385",
+        keyword: "#86efac",
+        prop: "#fef08a",
+        func: "#6ee7b7",
+        str: "#fda4af",
+        num: "#93c5fd",
+        plain: "#f0fdf4",
+        cursor: "#86efac",
+        dots: ["#86efac", "#fef08a", "#fda4af", "#93c5fd"]
+      },
+      {
+        name: "11. Midnight Purple",
+        bg: "radial-gradient(circle at center, #241b3d 0%, #080612 100%)",
+        bezel: "#161026",
+        neon: "#a78bfa",
+        glow: "rgba(167, 139, 250, 0.34)",
+        screenBg: "rgba(22, 17, 38, 0.94)",
+        titleBg: "#1b1430",
+        crumbBg: "#150f26",
+        tabBg: "#2e2352",
+        tabFg: "#ddd6fe",
+        comment: "#8f84b0",
+        keyword: "#f472b6",
+        prop: "#a78bfa",
+        func: "#c4b5fd",
+        str: "#6ee7b7",
+        num: "#93c5fd",
+        plain: "#f5f3ff",
+        cursor: "#a78bfa",
+        dots: ["#a78bfa", "#f472b6", "#6ee7b7", "#93c5fd"]
+      },
+      {
+        name: "12. Retro Amber",
+        bg: "radial-gradient(circle at center, #2e1d0f 0%, #0a0604 100%)",
+        bezel: "#1c1209",
+        neon: "#fb923c",
+        glow: "rgba(251, 146, 60, 0.34)",
+        screenBg: "rgba(28, 19, 12, 0.94)",
+        titleBg: "#22170e",
+        crumbBg: "#1a110a",
+        tabBg: "#382515",
+        tabFg: "#fed7aa",
+        comment: "#9c846c",
+        keyword: "#fb923c",
+        prop: "#fef08a",
+        func: "#fcd34d",
+        str: "#86efac",
+        num: "#93c5fd",
+        plain: "#fffbeb",
+        cursor: "#fb923c",
+        dots: ["#fb923c", "#fef08a", "#86efac", "#93c5fd"]
+      }
+    ];
+
+    const BACK_BG_NAMES = {
+      confetti: "Partikel Konfeti",
+      rain: "Hujan & Bokeh Hangat",
+      galaxy: "Bintang Galaksi",
+      grid: "Grid Cyber Neon",
+      aurora: "Aurora Gelombang",
+      code: "Kode Melayang"
+    };
+
+    const BACK_BG_CARD_STYLES = {
+      confetti: {
+        cardBg: "rgba(28, 15, 24, 0.86)",
+        overlay: "linear-gradient(135deg, rgba(255, 94, 126, 0.24) 0%, rgba(255, 209, 102, 0.10) 55%, rgba(10, 6, 18, 0.48) 100%)"
+      },
+      rain: {
+        cardBg: "rgba(11, 23, 38, 0.86)",
+        overlay: "linear-gradient(180deg, rgba(56, 189, 248, 0.22) 0%, rgba(15, 23, 42, 0.45) 100%)"
+      },
+      galaxy: {
+        cardBg: "rgba(20, 11, 38, 0.86)",
+        overlay: "radial-gradient(circle at 20% 20%, rgba(192, 132, 252, 0.28), rgba(0, 245, 255, 0.10) 55%, rgba(8, 5, 18, 0.52) 100%)"
+      },
+      grid: {
+        cardBg: "rgba(7, 22, 34, 0.86)",
+        overlay: "linear-gradient(135deg, rgba(0, 245, 255, 0.22) 0%, rgba(255, 77, 166, 0.16) 100%)"
+      },
+      aurora: {
+        cardBg: "rgba(10, 32, 30, 0.86)",
+        overlay: "linear-gradient(120deg, rgba(16, 185, 129, 0.25) 0%, rgba(56, 189, 248, 0.18) 50%, rgba(244, 114, 182, 0.20) 100%)"
+      },
+      code: {
+        cardBg: "rgba(14, 20, 18, 0.88)",
+        overlay: "linear-gradient(145deg, rgba(123, 237, 159, 0.20) 0%, rgba(0, 0, 0, 0.45) 100%)"
+      }
+    };
+
+    // =========================================================================
+    // 5. REFERENSI DOM & STATE APLIKASI
+    // =========================================================================
+    const bgCanvas = document.getElementById("bg-particles-canvas");
+    const bgCtx = bgCanvas.getContext("2d");
+    const bgAtmosphereOverlay = document.getElementById("bg-atmosphere-overlay");
+    const statusBarLabel = document.getElementById("status-bar-label");
+    const laptopScreenEl = document.getElementById("laptop-screen");
+    const editorTabName = document.getElementById("editor-tab-name");
+    const editorBreadcrumb = document.getElementById("editor-breadcrumb");
+    const editorClockReadout = document.getElementById("editor-clock-readout");
+    const codeViewport = document.getElementById("code-viewport");
+
+    const settingsDrawer = document.getElementById("settings-drawer");
+    const btnToggleDrawer = document.getElementById("btn-toggle-drawer");
+    const closeDrawerBtn = document.getElementById("close-drawer-btn");
+
+    const galleryBgInput = document.getElementById("gallery-bg-input");
+    const clearGalleryBgBtn = document.getElementById("clear-gallery-bg-btn");
+    const bgGalleryLabel = document.getElementById("bg-gallery-label");
+    const reset3dBtn = document.getElementById("reset-3d-btn");
+
+    const volumeSlider = document.getElementById("volume-slider");
+    const volumeLabel = document.getElementById("volume-label");
+    const openSearchDrawerBtn = document.getElementById("open-search-drawer-btn");
+    const audioFileInput = document.getElementById("audio-file-input");
+    const openEditDrawerBtn = document.getElementById("open-edit-drawer-btn");
+    const openGenDrawerBtn = document.getElementById("open-gen-drawer-btn");
+
+    const scrubberNow = document.getElementById("scrubber-now");
+    const timelineRail = document.getElementById("timeline-rail");
+    const timelineFill = document.getElementById("timeline-fill");
+    const scrubberTotal = document.getElementById("scrubber-total");
+
+    const btnMulai = document.getElementById("btn-mulai");
+    const btnUlang = document.getElementById("btn-ulang");
+    const btnQuickSearch = document.getElementById("btn-quick-search");
+    const btnRecord = document.getElementById("btn-record");
+
+    const searchModal = document.getElementById("search-modal");
+    const closeSearchModal = document.getElementById("close-search-modal");
+    const searchQueryInput = document.getElementById("search-query-input");
+    const searchGoBtn = document.getElementById("search-go-btn");
+    const searchStatusMsg = document.getElementById("search-status-msg");
+    const searchResultsContainer = document.getElementById("search-results-container");
+    const searchLyricPreviewBox = document.getElementById("search-lyric-preview-box");
+    const searchLyricPreviewTitle = document.getElementById("search-lyric-preview-title");
+    const searchLyricPreviewList = document.getElementById("search-lyric-preview-list");
+    const toggleSearchLyricPreview = document.getElementById("toggle-search-lyric-preview");
+    const editModal = document.getElementById("edit-modal");
+    const closeEditModal = document.getElementById("close-edit-modal");
+    const editLyricsTextarea = document.getElementById("edit-lyrics-textarea");
+    const presetMovingOnBtn = document.getElementById("preset-moving-on-btn");
+    const presetSetelahHujanBtn = document.getElementById("preset-setelah-hujan-btn");
+    const presetIWantToLiveBtn = document.getElementById("preset-iwanttolive-btn");
+    const saveEditedLyricsBtn = document.getElementById("save-edited-lyrics-btn");
+
+    const genModal = document.getElementById("gen-modal");
+    const closeGenModal = document.getElementById("close-gen-modal");
+    const genTitleInput = document.getElementById("gen-title-input");
+    const genMoodSelect = document.getElementById("gen-mood-select");
+    const genBpmInput = document.getElementById("gen-bpm-input");
+    const runGenBtn = document.getElementById("run-gen-btn");
+
+    const videoModal = document.getElementById("video-modal");
+    const closeVideoModal = document.getElementById("close-video-modal");
+    const recordedVideoEl = document.getElementById("recorded-video-el");
+    const downloadVideoBtn = document.getElementById("download-video-btn");
+    const saveShareVideoBtn = document.getElementById("save-share-video-btn");
+    const streamAudioEl = document.getElementById("stream-audio-el");
+
+    let lyricItems = normalizeLyricList(MOVING_ON_PRESET);
+    let trackTitleLabel = "Moving On - I Will Be Fine";
+    let themeIndex = 0;
+    let backBgStyle = "confetti";
+    let galleryBgUrl = "";
+    let galleryBgImageEl = null;
+
+    let dragRotX = 0;
+    let dragRotY = 0;
+    let dragPanX = 0;
+    let dragPanY = 0;
+
+    let isPlaying = false;
+    let activeRowIndex = 0;
+    let typedCharFloat = 0;
+    let syncOffset = 0;
+    let lastAutoThemeRow = -1;
+
+    let masterTimeSec = 0;
+    let lastAnimTime = performance.now();
+    let currentFallbackPreviewUrl = "";
+
+    // =========================================================================
+    // 6. KONTROL AUDIO STREAM / MP3 & RECORDER
+    // =========================================================================
+    let audioCtx = null;
+    let masterGainNode = null;
+    let streamDestNode = null;
+    let mediaElSourceNode = null;
+    let synthBeatTimer = null;
+    let masterVolume = 0.85;
+    let isRecordingVideo = false;
+
+    function ensureAudioGraphForRecording() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (!masterGainNode) {
+        masterGainNode = audioCtx.createGain();
+        masterGainNode.gain.setValueAtTime(Math.max(0.25, masterVolume), audioCtx.currentTime);
+        masterGainNode.connect(audioCtx.destination);
+      }
+      if (!streamDestNode && typeof audioCtx.createMediaStreamDestination === "function") {
+        streamDestNode = audioCtx.createMediaStreamDestination();
+        try {
+          masterGainNode.connect(streamDestNode);
+        } catch (e) {}
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playImmediateBeepCheck() {
+      const ctx = ensureAudioGraphForRecording();
+      if (!ctx || !masterGainNode) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.16, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+        osc.connect(gain);
+        gain.connect(masterGainNode);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      } catch (e) {}
+    }
+
+    function startSynthBackingPulse() {
+      stopSynthBackingPulse();
+      const ctx = ensureAudioGraphForRecording();
+      if (!ctx || !masterGainNode) return;
+      playImmediateBeepCheck();
+      const notes = [261.63, 329.63, 392.0, 523.25, 392.0, 329.63];
+      let stepIdx = 0;
+      synthBeatTimer = setInterval(() => {
+        if (!isRecordingVideo || !audioCtx || !masterGainNode) return;
+        try {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(notes[stepIdx % notes.length], now);
+          const peak = Math.max(0.08, masterVolume * 0.14);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(peak, now + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+          osc.connect(gain);
+          gain.connect(masterGainNode);
+          osc.start(now);
+          osc.stop(now + 0.36);
+          stepIdx += 1;
+        } catch (e) {}
+      }, 380);
+    }
+
+    function stopSynthBackingPulse() {
+      if (synthBeatTimer) {
+        clearInterval(synthBeatTimer);
+        synthBeatTimer = null;
+      }
+    }
+
+    function updateAudioVolume(val01) {
+      masterVolume = Math.max(0, Math.min(1, Number(val01) || 0));
+      if (masterGainNode && audioCtx) {
+        try {
+          masterGainNode.gain.setValueAtTime(masterVolume, audioCtx.currentTime);
+        } catch (e) {}
+      }
+      if (streamAudioEl) {
+        streamAudioEl.volume = masterVolume;
+        streamAudioEl.muted = masterVolume <= 0;
+      }
+    }
+
+    function ctxOrNull(ctx) {
+      try {
+        if (streamAudioEl && streamAudioEl.src) {
+          streamAudioEl.crossOrigin = "anonymous";
+        }
+        const node = ctx.createMediaElementSource(streamAudioEl);
+        node.connect(masterGainNode);
+        return node;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function wireRecorderAudio(dest) {
+      if (dest) streamDestNode = dest;
+      const ctx = ensureAudioGraphForRecording();
+      if (!ctx) return;
+      try {
+        if (dest && streamDestNode) {
+          try {
+            masterGainNode.connect(streamDestNode);
+          } catch (e) {}
+        }
+        if (!mediaElSourceNode && streamAudioEl && streamAudioEl.src) {
+          mediaElSourceNode = ctxOrNull(ctx);
+        }
+      } catch (err) {}
+    }
+
+    async function fetchItunesFallbackPreview(title, artist) {
+      try {
+        const term = encodeURIComponent(`${title || ""} ${artist || ""}`.trim() || "Setelah Hujan");
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 4500);
+        const res = await fetch(`https://itunes.apple.com/search?term=${term}&media=music&limit=3`, { signal: ctrl.signal });
+        clearTimeout(tid);
+        if (!res.ok) return "";
+        const data = await res.json();
+        const hit = Array.isArray(data.results) ? data.results.find((r) => r && r.previewUrl) : null;
+        return hit ? String(hit.previewUrl) : "";
+      } catch (e) {
+        return "";
+      }
+    }
+
+    async function playAudioSourceSafe(primaryUrl, fallbackUrl) {
+      const candidates = [primaryUrl, fallbackUrl].filter((u, idx, arr) => typeof u === "string" && u.startsWith("http") && arr.indexOf(u) === idx);
+      for (const url of candidates) {
+        try {
+          streamAudioEl.pause();
+          streamAudioEl.removeAttribute("src");
+          streamAudioEl.load();
+          streamAudioEl.src = url;
+          streamAudioEl.volume = masterVolume;
+          streamAudioEl.muted = masterVolume <= 0;
+          if (isRecordingVideo) {
+            wireRecorderAudio(streamDestNode);
+          }
+          await streamAudioEl.play();
+          return true;
+        } catch (err) {}
+      }
+      streamAudioEl.removeAttribute("src");
+      return false;
+    }
+
+    streamAudioEl.addEventListener("error", async () => {
+      const failedSrc = streamAudioEl.currentSrc || streamAudioEl.src;
+      if (!failedSrc) return;
+      if (currentFallbackPreviewUrl && failedSrc !== currentFallbackPreviewUrl) {
+        const nextUrl = currentFallbackPreviewUrl;
+        currentFallbackPreviewUrl = "";
+        const ok = await playAudioSourceSafe(nextUrl, "");
+        if (ok) {
+          showToast("Memutar pratinjau audio cadangan");
+          return;
+        }
+      }
+      streamAudioEl.removeAttribute("src");
+      showToast("Stream audio tidak dapat diputar — lirik tetap sinkron");
+    });
+
+    function getMasterClock(dt) {
+      if (streamAudioEl.src && !streamAudioEl.paused && streamAudioEl.readyState >= 1) {
+        masterTimeSec = streamAudioEl.currentTime;
+        return Math.max(0, masterTimeSec - syncOffset);
+      }
+      if (isPlaying) {
+        masterTimeSec = Math.max(0, masterTimeSec + dt);
+      }
+      return Math.max(0, masterTimeSec - syncOffset);
+    }
+
+    function getTotalTrackDuration() {
+      const lastEnd = lyricItems.length > 0 ? lyricItems[lyricItems.length - 1].end : 34;
+      if (streamAudioEl.src && Number.isFinite(streamAudioEl.duration) && streamAudioEl.duration > 1) {
+        return Math.max(streamAudioEl.duration, lastEnd);
+      }
+      return Math.max(10, lastEnd);
+    }
+
+    function fmtMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    function refreshTimelineUI(synced) {
+      const total = getTotalTrackDuration();
+      const pct = total > 0 ? Math.max(0, Math.min(100, (synced / total) * 100)) : 0;
+      if (timelineFill) timelineFill.style.width = `${pct.toFixed(1)}%`;
+      if (scrubberNow) scrubberNow.textContent = fmtMMSS(synced);
+      if (scrubberTotal) scrubberTotal.textContent = fmtMMSS(total);
+      if (editorClockReadout) editorClockReadout.textContent = `${fmtMMSS(synced)} / ${fmtMMSS(total)}`;
+    }
+
+    function seekMasterClock(targetSec) {
+      const total = getTotalTrackDuration();
+      const clamped = Math.max(0, Math.min(total, targetSec));
+      masterTimeSec = clamped;
+      if (streamAudioEl.src && Number.isFinite(streamAudioEl.duration)) {
+        try {
+          streamAudioEl.currentTime = Math.min(streamAudioEl.duration, clamped);
+        } catch (e) {}
+      }
+      const synced = Math.max(0, masterTimeSec - syncOffset);
+      syncLyricRows(synced);
+      refreshTimelineUI(synced);
+      renderLaptopEditor();
+    }
+
+    // =========================================================================
+    // 7. RENDER LAYAR EDITOR LAPTOP, TEMA OTOMATIS & OVERLAY BACKGROUND
+    // =========================================================================
+    function applyColorTheme(idx, silent = false) {
+      themeIndex = ((idx % TWELVE_THEMES.length) + TWELVE_THEMES.length) % TWELVE_THEMES.length;
+      const th = TWELVE_THEMES[themeIndex];
+      const s = document.documentElement.style;
+      s.setProperty("--bezel-color", th.bezel);
+      s.setProperty("--neon-border", th.neon);
+      s.setProperty("--neon-glow", th.glow);
+      s.setProperty("--screen-bg", th.screenBg);
+      s.setProperty("--titlebar-bg", th.titleBg);
+      s.setProperty("--crumb-bg", th.crumbBg);
+      s.setProperty("--tab-bg", th.tabBg);
+      s.setProperty("--tab-fg", th.tabFg);
+      s.setProperty("--c-comment", th.comment);
+      s.setProperty("--c-keyword", th.keyword);
+      s.setProperty("--c-prop", th.prop);
+      s.setProperty("--c-func", th.func);
+      s.setProperty("--c-str", th.str);
+      s.setProperty("--c-num", th.num);
+      s.setProperty("--c-plain", th.plain);
+      s.setProperty("--c-cursor", th.cursor);
+      renderLaptopEditor();
+      if (!silent && statusBarLabel && !isRecordingVideo) {
+        statusBarLabel.textContent = `Project-kyn-lyrc-vidio • ${trackTitleLabel}`;
+      }
+    }
+
+    const BACK_BG_STAGE_GRADIENTS = {
+      confetti: "radial-gradient(circle at top left, rgba(255, 94, 126, 0.36) 0%, rgba(45, 18, 44, 0.92) 48%, #0b0612 100%)",
+      rain: "radial-gradient(circle at top, rgba(56, 189, 248, 0.34) 0%, rgba(12, 28, 48, 0.94) 55%, #050914 100%)",
+      galaxy: "radial-gradient(circle at center, rgba(168, 85, 247, 0.36) 0%, rgba(28, 12, 54, 0.94) 52%, #070312 100%)",
+      grid: "radial-gradient(circle at center, rgba(0, 245, 255, 0.28) 0%, rgba(9, 24, 38, 0.95) 58%, #040912 100%)",
+      aurora: "linear-gradient(135deg, rgba(16, 185, 129, 0.32) 0%, rgba(56, 189, 248, 0.24) 48%, rgba(244, 114, 182, 0.30) 100%)",
+      code: "radial-gradient(circle at bottom right, rgba(123, 237, 159, 0.28) 0%, rgba(12, 26, 20, 0.95) 55%, #050b08 100%)"
+    };
+
+    function applyBackgroundAndCardOverlay() {
+      const bgCfg = BACK_BG_CARD_STYLES[backBgStyle] || BACK_BG_CARD_STYLES.confetti;
+      const stageGrad = BACK_BG_STAGE_GRADIENTS[backBgStyle] || BACK_BG_STAGE_GRADIENTS.confetti;
+      const s = document.documentElement.style;
+      const galleryCss = galleryBgUrl ? `url("${galleryBgUrl}")` : "none";
+
+      s.setProperty("--bg-gradient", stageGrad);
+      s.setProperty("--gallery-bg-image", galleryCss);
+      s.setProperty("--lyric-card-bg", galleryBgUrl ? "rgba(18, 12, 26, 0.72)" : bgCfg.cardBg);
+      s.setProperty("--lyric-card-overlay", bgCfg.overlay);
+
+      document.body.style.backgroundImage = galleryBgUrl ? `${galleryCss}, ${stageGrad}` : stageGrad;
+      document.body.style.backgroundSize = "cover, cover";
+      document.body.style.backgroundPosition = "center, center";
+      document.body.style.backgroundRepeat = "no-repeat, no-repeat";
+
+      if (laptopScreenEl) {
+        const cardLayer = getComputedStyle(document.documentElement).getPropertyValue("--lyric-card-bg") || bgCfg.cardBg;
+        laptopScreenEl.style.backgroundImage = galleryBgUrl
+          ? `${galleryCss}, linear-gradient(${cardLayer}, ${cardLayer})`
+          : `linear-gradient(${cardLayer}, ${cardLayer})`;
+        laptopScreenEl.style.backgroundSize = "cover, cover";
+        laptopScreenEl.style.backgroundPosition = "center, center";
+        laptopScreenEl.style.backgroundRepeat = "no-repeat, no-repeat";
+      }
+      if (bgAtmosphereOverlay) {
+        bgAtmosphereOverlay.style.background = bgCfg.overlay;
+      }
+    }
+
+    function renderLaptopEditor() {
+      if (!codeViewport) return;
+      const visibleRowLimit = 9;
+      const startRow = Math.max(0, activeRowIndex - (visibleRowLimit - 3));
+      const endRow = Math.min(lyricItems.length, startRow + visibleRowLimit);
+
+      let markup = "";
+
+      for (let i = startRow; i < endRow; i++) {
+        const ln = lyricItems[i];
+        const displayLineText = cleanRawLyricText(ln.text);
+        const isDone = i < activeRowIndex;
+        const isCur = i === activeRowIndex;
+
+        // Tampilkan lirik secara langsung sejak awal dan selaraskan ketikan tepat dengan vokal
+        let shownText = "";
+        if (isDone || !isPlaying) {
+          shownText = displayLineText;
+        } else if (isCur) {
+          const vocalLead = Math.max(0, Math.min(displayLineText.length, Math.ceil(typedCharFloat)));
+          shownText = displayLineText.slice(0, vocalLead);
+        }
+
+        const showPill = ln.badge && (isDone || (isCur && shownText.length >= Math.max(2, displayLineText.length * 0.5)));
+        const pillHtml = showPill
+          ? `<span class="status-pill ${escHtml(ln.badgeClass)}">${escHtml(ln.badge)}</span>`
+          : "";
+
+        const caretHtml = isCur ? `<span class="typing-caret"></span>` : "";
+
+        let inlineAcHtml = "";
+        if (isCur && ln.ac.length > 0 && shownText.length > 1) {
+          const leftOffsetPx = Math.min(280, Math.max(24, shownText.length * 7.4));
+          const rows = ln.ac.map((w, idx) =>
+            `<div class="ac-row ${idx === 0 ? "sel" : ""}"><span class="ac-diamond">◆</span><span>${escHtml(w)}</span></div>`
+          ).join("");
+          inlineAcHtml = `<div class="ac-popup" style="left:${leftOffsetPx}px;">${rows}</div>`;
+        }
+
+        markup += `<div class="code-row ${isCur ? "active-row" : ""}">` +
+          `<span class="row-idx">${String(i + 1).padStart(2, "0")}</span>` +
+          `<span>${highlightSyntax(shownText)}</span>` +
+          `${caretHtml}${pillHtml}${inlineAcHtml}` +
+          `</div>`;
+      }
+
+      codeViewport.innerHTML = markup;
+    }
+    const bgParticles = Array.from({ length: 64 }, (_, i) => ({
+      x: ((i * 83) % 100) / 100,
+      y: ((i * 149) % 100) / 100,
+      w: 5 + (i % 6),
+      h: 3 + (i % 4),
+      sp: 0.35 + (i % 5) * 0.14,
+      ph: i * 0.72,
+      glyph: ["✦", "♪", "♡", "01", "{ }", "★"][i % 6],
+      kind: i % 3
+    }));
+
+    function drawSparkleStar(ctx, cx, cy, r, col, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - r * 1.45);
+      ctx.quadraticCurveTo(cx, cy, cx + r * 1.45, cy);
+      ctx.quadraticCurveTo(cx, cy, cx, cy + r * 1.45);
+      ctx.quadraticCurveTo(cx, cy, cx - r * 1.45, cy);
+      ctx.quadraticCurveTo(cx, cy, cx, cy - r * 1.45);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawBokehOrb(ctx, cx, cy, r, col, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const g = ctx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r * 1.6);
+      g.addColorStop(0, col);
+      g.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawBackgroundCanvas(tSec) {
+      if (!bgCtx || !bgCanvas) return;
+      const w = bgCanvas.width;
+      const h = bgCanvas.height;
+      const th = TWELVE_THEMES[themeIndex];
+
+      bgCtx.clearRect(0, 0, w, h);
+
+      if (backBgStyle === "grid") {
+        bgCtx.save();
+        bgCtx.strokeStyle = "rgba(255, 255, 255, 0.065)";
+        bgCtx.lineWidth = 1;
+        for (let gx = 0; gx < w; gx += 44) {
+          bgCtx.beginPath();
+          bgCtx.moveTo(gx, 0);
+          bgCtx.lineTo(gx, h);
+          bgCtx.stroke();
+        }
+        for (let gy = 0; gy < h; gy += 44) {
+          bgCtx.beginPath();
+          bgCtx.moveTo(0, gy);
+          bgCtx.lineTo(w, gy);
+          bgCtx.stroke();
+        }
+        bgCtx.restore();
+      } else if (backBgStyle === "aurora") {
+        const g = bgCtx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, th.glow);
+        g.addColorStop(0.5, "rgba(0, 245, 255, 0.12)");
+        g.addColorStop(1, "rgba(255, 94, 126, 0.14)");
+        bgCtx.fillStyle = g;
+        bgCtx.fillRect(0, 0, w, h);
+      }
+
+      bgParticles.forEach((p, idx) => {
+        const col = th.dots[idx % th.dots.length];
+        bgCtx.fillStyle = col;
+        bgCtx.strokeStyle = col;
+
+        if (backBgStyle === "confetti") {
+          const cx = ((p.x + Math.sin(tSec * p.sp + p.ph) * 0.045) % 1 + 1) % 1 * w;
+          const cy = ((p.y + tSec * p.sp * 0.26) % 1) * h;
+          if (p.kind === 0) {
+            bgCtx.save();
+            bgCtx.translate(cx, cy);
+            bgCtx.rotate(tSec * 2.1 + p.ph);
+            bgCtx.globalAlpha = 0.62;
+            bgCtx.fillRect(-p.w * 0.55, -p.h * 0.45, p.w * 1.1, p.h * 0.9);
+            bgCtx.restore();
+          } else if (p.kind === 1) {
+            const twinkle = 0.35 + 0.55 * Math.abs(Math.sin(tSec * 3.2 + p.ph));
+            drawSparkleStar(bgCtx, cx, cy, p.h * 1.35, "#ffd166", twinkle);
+          } else {
+            const pulseAlpha = 0.16 + 0.22 * Math.abs(Math.cos(tSec * 1.6 + p.ph));
+            drawBokehOrb(bgCtx, cx, cy, p.w * 1.5, col, pulseAlpha);
+          }
+        } else if (backBgStyle === "rain") {
+          const rx = ((p.x + tSec * 0.025) % 1) * w;
+          const ry = ((p.y + tSec * p.sp * 0.56) % 1) * h;
+          bgCtx.globalAlpha = 0.3;
+          bgCtx.lineWidth = 1.2;
+          bgCtx.beginPath();
+          bgCtx.moveTo(rx, ry);
+          bgCtx.lineTo(rx - 3, ry + 14);
+          bgCtx.stroke();
+          drawBokehOrb(bgCtx, rx, ry, p.h * 1.2, col, 0.32);
+        } else if (backBgStyle === "code") {
+          const kx = ((p.x + Math.sin(tSec * 0.45 + p.ph) * 0.02) % 1 + 1) % 1 * w;
+          const ky = ((p.y + tSec * p.sp * 0.24) % 1) * h;
+          bgCtx.save();
+          bgCtx.globalAlpha = 0.42;
+          bgCtx.font = "600 13px 'Fira Code', monospace";
+          bgCtx.fillText(p.glyph, kx, ky);
+          bgCtx.restore();
+        } else {
+          const sx = ((p.x + Math.sin(tSec * p.sp + p.ph) * 0.03) % 1 + 1) % 1 * w;
+          const sy = ((p.y + Math.cos(tSec * p.sp * 0.8 + p.ph) * 0.03) % 1 + 1) % 1 * h;
+          if (p.kind === 1) {
+            drawSparkleStar(bgCtx, sx, sy, p.h * 1.25, col, 0.58);
+          } else {
+            drawBokehOrb(bgCtx, sx, sy, p.w * 1.3, col, 0.35);
+          }
+        }
+      });
+      bgCtx.globalAlpha = 1;
+    }
+
+    // =========================================================================
+    // 8. SINKRONISASI LIRIK TEPAT VOKAL, KAMERA 3D ZOOM & GERAK KIRI-KANAN
+    // =========================================================================
+    function syncLyricRows(synced) {
+      if (!Array.isArray(lyricItems) || lyricItems.length === 0) return;
+
+      // Kalibrasi tepat vokal agar baris berganti pas saat suara vokal dimulai
+      const vocalClock = synced + 0.14;
+      let chosen = 0;
+      for (let i = 0; i < lyricItems.length; i++) {
+        if (vocalClock >= lyricItems[i].start) {
+          chosen = i;
+        } else {
+          break;
+        }
+      }
+
+      activeRowIndex = chosen;
+      const ln = lyricItems[activeRowIndex];
+      if (!ln) return;
+
+      if (!ln.text) {
+        typedCharFloat = 0;
+      } else if (ln.instant) {
+        typedCharFloat = ln.text.length;
+      } else {
+        const nextStart = activeRowIndex < lyricItems.length - 1 ? lyricItems[activeRowIndex + 1].start : ln.end;
+        const vocalSpan = Math.max(0.3, Math.min(ln.end, nextStart) - ln.start);
+        // Selesaikan karakter lirik tepat sebelum puncak vokal baris berakhir
+        const typeSpan = Math.max(0.22, vocalSpan * 0.72);
+        const elapsed = Math.max(0, vocalClock - ln.start);
+        const progress = Math.max(0, Math.min(1, elapsed / typeSpan));
+        typedCharFloat = progress * ln.text.length;
+      }
+
+      // Tema otomatis berganti setiap 2 baris lirik saat pemutaran berlangsung
+      const themeBucket = Math.floor(activeRowIndex / 2);
+      if (isPlaying && activeRowIndex > 0 && themeBucket !== lastAutoThemeRow) {
+        lastAutoThemeRow = themeBucket;
+        applyColorTheme(themeIndex + 1, true);
+      }
+    }
+
+    function updateTimelineLoop(dt) {
+      const synced = getMasterClock(dt);
+      refreshTimelineUI(synced);
+
+      if (!isPlaying || lyricItems.length === 0) {
+        syncLyricRows(synced);
+        return;
+      }
+
+      const total = getTotalTrackDuration();
+      const audioDone = Boolean(streamAudioEl.src && streamAudioEl.ended);
+      const clockDone = !streamAudioEl.src && synced >= total;
+
+      if (audioDone || clockDone) {
+        activeRowIndex = lyricItems.length - 1;
+        typedCharFloat = lyricItems[activeRowIndex] ? lyricItems[activeRowIndex].text.length : 0;
+        isPlaying = false;
+        if (btnMulai) btnMulai.textContent = "▶️ Mulai";
+        if (statusBarLabel) statusBarLabel.textContent = "Project-kyn-lyrc-vidio • Selesai diputar";
+        if (isRecordingVideo) {
+          setTimeout(() => stopVideoRecording(), 450);
+        }
+        return;
+      }
+
+      syncLyricRows(synced);
+    }
+
+    let smoothCamX = 0;
+    let smoothCamY = 0;
+    let smoothCamZoom = 1.0;
+
+    function renderLoop(now) {
+      requestAnimationFrame(renderLoop);
+      const frameNow = typeof now === "number" ? now : performance.now();
+      const dt = Math.min(0.05, Math.max(0.001, (frameNow - lastAnimTime) / 1000));
+      lastAnimTime = frameNow;
+      const tSec = frameNow * 0.001;
+
+      updateTimelineLoop(dt);
+      refreshRecordingTimer();
+      renderLaptopEditor();
+      drawBackgroundCanvas(tSec);
+
+      // Animasi kamera saat mulai: nge-zoom masuk & bergerak mengikuti posisi ketikan lirik + tilt 3D
+      const activeLn = lyricItems[activeRowIndex];
+      const textLen = Math.max(1, activeLn && activeLn.text ? activeLn.text.length : 1);
+      const charRatio = activeLn ? Math.max(0, Math.min(1, typedCharFloat / textLen)) : 0;
+      const rowRatio = lyricItems.length > 1 ? activeRowIndex / (lyricItems.length - 1) : 0;
+
+      const targetPanX = isPlaying ? (0.48 - charRatio) * 56 : Math.sin(tSec * 1.2) * 8;
+      const targetPanY = isPlaying ? (0.42 - rowRatio) * 26 : Math.cos(tSec * 1.0) * 4;
+      const targetZoom = isPlaying ? (1.16 + Math.sin(tSec * 1.8) * 0.04 + charRatio * 0.06) : (1.0 + Math.sin(tSec * 1.4) * 0.015);
+
+      smoothCamX += (targetPanX - smoothCamX) * 0.09;
+      smoothCamY += (targetPanY - smoothCamY) * 0.09;
+      smoothCamZoom += (targetZoom - smoothCamZoom) * 0.075;
+
+      const wave3DX = Math.sin(tSec * 1.35) * 6;
+      const wave3DY = Math.cos(tSec * 1.1) * 4.5;
+      const rotY3D = -6.5 + (charRatio - 0.5) * 10.5 + Math.sin(tSec * 0.95) * 2.5;
+      const rotX3D = 4.2 + (rowRatio - 0.5) * 4.5 + Math.cos(tSec * 0.85) * 2.0;
+
+      document.documentElement.style.setProperty(
+        "--laptop-3d-transform",
+        `perspective(1050px) translate3d(${(smoothCamX + wave3DX + dragPanX).toFixed(1)}px, ${(smoothCamY + wave3DY + dragPanY).toFixed(1)}px, 0) rotateX(${(rotX3D + dragRotX).toFixed(2)}deg) rotateY(${(rotY3D + dragRotY).toFixed(2)}deg) scale(${smoothCamZoom.toFixed(4)})`
+      );
+    }
+
+    // =========================================================================
+    // 9. FULLSCREEN BERSIH SAAT MULAI & DOUBLE-TAP / DOUBLE-CLICK KELUAR
+    // =========================================================================
+    function enterCleanFullscreen() {
+      document.body.classList.add("clean-fullscreen");
+      if (settingsDrawer) settingsDrawer.classList.add("hidden");
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function exitCleanFullscreen() {
+      document.body.classList.remove("clean-fullscreen");
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    let lastTapMs = 0;
+    function checkDoubleTapExit() {
+      const now = Date.now();
+      if (now - lastTapMs < 350) {
+        if (document.body.classList.contains("clean-fullscreen")) {
+          exitCleanFullscreen();
+          showToast("Kontrol studio ditampilkan kembali");
+        } else if (isPlaying) {
+          isPlaying = false;
+          if (streamAudioEl.src) streamAudioEl.pause();
+          if (btnMulai) btnMulai.textContent = "▶️ Mulai";
+          if (statusBarLabel) statusBarLabel.textContent = "Project-kyn-lyrc-vidio • Dijeda";
+          showToast("Pemutaran dijeda");
+        }
+        lastTapMs = 0;
+        return true;
+      }
+      lastTapMs = now;
+      return false;
+    }
+
+    const mainViewport = document.getElementById("main-viewport");
+    let dragging3D = false;
+    let lastClientX = 0;
+    let lastClientY = 0;
+
+    mainViewport.addEventListener("mousedown", (e) => {
+      if (e.target.closest("button")) return;
+      if (checkDoubleTapExit()) return;
+      dragging3D = true;
+      lastClientX = e.clientX;
+      lastClientY = e.clientY;
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!dragging3D) return;
+      const dx = e.clientX - lastClientX;
+      const dy = e.clientY - lastClientY;
+      lastClientX = e.clientX;
+      lastClientY = e.clientY;
+      dragRotY = Math.max(-18, Math.min(18, dragRotY + dx * 0.08));
+      dragRotX = Math.max(-14, Math.min(14, dragRotX - dy * 0.08));
+      dragPanX = Math.max(-60, Math.min(60, dragPanX + dx * 0.25));
+      dragPanY = Math.max(-45, Math.min(45, dragPanY + dy * 0.25));
+    });
+
+    window.addEventListener("mouseup", () => {
+      dragging3D = false;
+    });
+
+    mainViewport.addEventListener("touchstart", (e) => {
+      if (e.target.closest("button")) return;
+      if (e.touches.length === 1) {
+        if (checkDoubleTapExit()) return;
+        dragging3D = true;
+        lastClientX = e.touches[0].clientX;
+        lastClientY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    mainViewport.addEventListener("touchmove", (e) => {
+      if (e.touches.length === 1 && dragging3D) {
+        const dx = e.touches[0].clientX - lastClientX;
+        const dy = e.touches[0].clientY - lastClientY;
+        lastClientX = e.touches[0].clientX;
+        lastClientY = e.touches[0].clientY;
+        dragRotY = Math.max(-18, Math.min(18, dragRotY + dx * 0.09));
+        dragRotX = Math.max(-14, Math.min(14, dragRotX - dy * 0.09));
+        dragPanX = Math.max(-60, Math.min(60, dragPanX + dx * 0.25));
+        dragPanY = Math.max(-45, Math.min(45, dragPanY + dy * 0.25));
+      }
+    }, { passive: true });
+
+    mainViewport.addEventListener("touchend", () => {
+      dragging3D = false;
+    }, { passive: true });
+
+    function startPlaybackFromStart() {
+      masterTimeSec = 0;
+      activeRowIndex = 0;
+      typedCharFloat = 0;
+      lastAutoThemeRow = -1;
+      isPlaying = true;
+      if (btnMulai) btnMulai.textContent = "⏸️ Jeda";
+
+      if (streamAudioEl.src) {
+        if (isRecordingVideo) wireRecorderAudio(streamDestNode);
+        streamAudioEl.currentTime = 0;
+        streamAudioEl.volume = masterVolume;
+        streamAudioEl.muted = masterVolume <= 0;
+        streamAudioEl.play().catch(async () => {
+          if (currentFallbackPreviewUrl) {
+            const ok = await playAudioSourceSafe(currentFallbackPreviewUrl, "");
+            if (!ok) streamAudioEl.removeAttribute("src");
+          } else {
+            streamAudioEl.removeAttribute("src");
+          }
+        });
+      }
+
+      syncLyricRows(0);
+      refreshTimelineUI(0);
+      if (statusBarLabel) statusBarLabel.textContent = `Project-kyn-lyrc-vidio • ${trackTitleLabel}`;
+      renderLaptopEditor();
+      enterCleanFullscreen();
+    }
+
+    if (btnMulai) {
+      btnMulai.addEventListener("click", () => {
+        if (!isPlaying && masterTimeSec > 0 && masterTimeSec < getTotalTrackDuration() - 0.3) {
+          isPlaying = true;
+          btnMulai.textContent = "⏸️ Jeda";
+          if (streamAudioEl.src) {
+            if (isRecordingVideo) wireRecorderAudio(streamDestNode);
+            streamAudioEl.volume = masterVolume;
+            streamAudioEl.muted = masterVolume <= 0;
+            streamAudioEl.play().catch(() => {
+              streamAudioEl.removeAttribute("src");
+            });
+          }
+          enterCleanFullscreen();
+        } else {
+          startPlaybackFromStart();
+        }
+      });
+    }
+
+    if (btnUlang) {
+      btnUlang.addEventListener("click", startPlaybackFromStart);
+    }
+
+    // =========================================================================
+    // 10. KALIBRASI VOKAL & KONTROL BACKGROUND + OVERLAY
+    // =========================================================================
+    if (timelineRail) {
+      timelineRail.addEventListener("click", (e) => {
+        const rect = timelineRail.getBoundingClientRect();
+        const ratio = rect.width > 0 ? Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) : 0;
+        seekMasterClock(ratio * getTotalTrackDuration());
+      });
+    }
+
+    if (btnToggleDrawer && settingsDrawer) {
+      btnToggleDrawer.addEventListener("click", () => settingsDrawer.classList.toggle("hidden"));
+    }
+    if (closeDrawerBtn && settingsDrawer) {
+      closeDrawerBtn.addEventListener("click", () => settingsDrawer.classList.add("hidden"));
+    }
+
+    if (galleryBgInput) {
+      galleryBgInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (galleryBgUrl && galleryBgUrl.startsWith("blob:")) {
+          try { URL.revokeObjectURL(galleryBgUrl); } catch (err) {}
+        }
+        galleryBgUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          galleryBgImageEl = img;
+        };
+        img.src = galleryBgUrl;
+        if (bgGalleryLabel) bgGalleryLabel.textContent = file.name.slice(0, 18);
+        applyBackgroundAndCardOverlay();
+        showToast("Background galeri diterapkan ke layar & kartu lirik");
+      });
+    }
+
+    if (clearGalleryBgBtn) {
+      clearGalleryBgBtn.addEventListener("click", () => {
+        if (galleryBgUrl && galleryBgUrl.startsWith("blob:")) {
+          try { URL.revokeObjectURL(galleryBgUrl); } catch (err) {}
+        }
+        galleryBgUrl = "";
+        galleryBgImageEl = null;
+        if (galleryBgInput) galleryBgInput.value = "";
+        if (bgGalleryLabel) bgGalleryLabel.textContent = "Default";
+        applyBackgroundAndCardOverlay();
+        showToast("Background dikembalikan ke default");
+      });
+    }
+
+    if (reset3dBtn) {
+      reset3dBtn.addEventListener("click", () => {
+        dragRotX = 0;
+        dragRotY = 0;
+        dragPanX = 0;
+        dragPanY = 0;
+        showToast("Sudut kamera 3D direset");
+      });
+    }
+
+    if (volumeSlider) {
+      volumeSlider.addEventListener("input", (e) => {
+        const pct = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+        updateAudioVolume(pct / 100);
+        if (volumeLabel) volumeLabel.textContent = `${pct}%`;
+      });
+    }
+
+    if (audioFileInput) {
+      audioFileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        currentFallbackPreviewUrl = "";
+        streamAudioEl.src = URL.createObjectURL(file);
+        streamAudioEl.load();
+        streamAudioEl.volume = masterVolume;
+        streamAudioEl.muted = masterVolume <= 0;
+        if (isRecordingVideo) wireRecorderAudio(streamDestNode);
+        syncOffset = 0;
+        masterTimeSec = 0;
+        trackTitleLabel = file.name.replace(/\.[^/.]+$/, "");
+        if (editorTabName) editorTabName.textContent = `${trackTitleLabel.slice(0, 16)}.js`;
+        streamAudioEl.addEventListener("loadedmetadata", () => {
+          if (Number.isFinite(streamAudioEl.duration) && streamAudioEl.duration > 2 && lyricItems.length > 0) {
+            lyricItems = scaleLyricsToAudioDuration(lyricItems, streamAudioEl.duration);
+          }
+          refreshTimelineUI(0);
+        }, { once: true });
+        if (statusBarLabel) statusBarLabel.textContent = `Project-kyn-lyrc-vidio • ${trackTitleLabel}`;
+        streamAudioEl.play().catch(() => {
+          streamAudioEl.removeAttribute("src");
+        });
+      });
+    }
+
+    // =========================================================================
+    // 11. GABUNGAN CARI MUSIK (ENDPOINT 2) + AUTO-SINKRON LIRIK (LRCLIB.NET)
+    // =========================================================================
+    const LRCLIB_BASE = "https://lrclib.net/api";
+    const MUSIC_ENDPOINTS = [
+      "https://jiosaavn-api-privatecvc2.vercel.app/search/songs",
+      "https://saavn.dev/api/search/songs"
+    ];
+    let currentSearchTab = "combined";
+
+    function makeCoverFallbackSvg(title, artist) {
+      const safeT = escHtml((title || "Auvalys").slice(0, 18));
+      const safeA = escHtml((artist || "Endpoint 2").slice(0, 20));
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+        <defs>
+          <linearGradient id="cg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ff5e7e"/>
+            <stop offset="100%" stop-color="#3b1d5e"/>
+          </linearGradient>
+        </defs>
+        <rect width="120" height="120" rx="18" fill="url(#cg)"/>
+        <circle cx="60" cy="48" r="22" fill="rgba(255,255,255,0.18)"/>
+        <text x="60" y="54" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="800" fill="#ffd166">♪</text>
+        <text x="60" y="88" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#ffffff">${safeT}</text>
+        <text x="60" y="103" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" fill="#ffd166">${safeA}</text>
+      </svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    function pickBestStreamUrl(song) {
+      if (!song || typeof song !== "object") return "";
+      if (Array.isArray(song.downloadUrl) && song.downloadUrl.length > 0) {
+        for (let i = song.downloadUrl.length - 1; i >= 0; i--) {
+          const entry = song.downloadUrl[i];
+          const link = typeof entry === "string" ? entry : (entry && (entry.url || entry.link || entry.download_url));
+          if (typeof link === "string" && link.startsWith("http")) return link;
+        }
+      }
+      if (song.more_info && typeof song.more_info.vlink === "string" && song.more_info.vlink.startsWith("http")) {
+        return song.more_info.vlink;
+      }
+      if (typeof song.media_preview_url === "string" && song.media_preview_url.startsWith("http")) return song.media_preview_url;
+      if (typeof song.url === "string" && /\.(mp3|m4a|aac|mp4|ogg|wav)(\?|$)/i.test(song.url)) return song.url;
+      return "";
+    }
+
+    function pickBestCoverUrl(song, title, artist) {
+      if (song && Array.isArray(song.image)) {
+        for (let i = song.image.length - 1; i >= 0; i--) {
+          const img = song.image[i];
+          const u = typeof img === "string" ? img : (img && (img.url || img.link));
+          if (typeof u === "string" && u.startsWith("http")) return u;
+        }
+      }
+      if (song && typeof song.image === "string" && song.image.startsWith("http")) {
+        return song.image;
+      }
+      return makeCoverFallbackSvg(title, artist);
+    }
+
+    function scaleLyricsToAudioDuration(rows, audioDurSec) {
+      if (!Array.isArray(rows) || rows.length === 0 || !Number.isFinite(audioDurSec) || audioDurSec <= 2) {
+        return rows;
+      }
+      const oldEnd = Math.max(1, rows[rows.length - 1].end);
+      if (Math.abs(audioDurSec - oldEnd) / oldEnd > 0.12) {
+        const ratio = audioDurSec / oldEnd;
+        return normalizeLyricList(rows.map((ln) => ({
+          ...ln,
+          start: Number((ln.start * ratio).toFixed(2)),
+          end: Number((ln.end * ratio).toFixed(2))
+        })));
+      }
+      return rows;
+    }
+
+    async function fetchMusicFromEndpoint2(queryStr) {
+      for (const ep of MUSIC_ENDPOINTS) {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 5000);
+        try {
+          const res = await fetch(`${ep}?query=${encodeURIComponent(queryStr)}&limit=8`, { signal: ctrl.signal });
+          clearTimeout(tid);
+          if (!res.ok) continue;
+          const json = await res.json();
+          const rawList = (json && json.data && Array.isArray(json.data.results))
+            ? json.data.results
+            : (Array.isArray(json.results) ? json.results : []);
+          if (rawList.length > 0) {
+            return rawList.map((item) => {
+              const title = item.name || item.song || item.title || queryStr;
+              const artist = item.primaryArtists
+                || item.primary_artists
+                || item.singers
+                || (item.artists && item.artists.primary && item.artists.primary[0] && item.artists.primary[0].name)
+                || "Endpoint 2";
+              const dur = Number(item.duration) || 34;
+              return {
+                kind: "music",
+                title,
+                artist,
+                album: (item.album && (item.album.name || item.album)) || "Endpoint 2 Stream",
+                duration: dur,
+                streamUrl: pickBestStreamUrl(item),
+                coverUrl: pickBestCoverUrl(item, title, artist),
+                fallbackCover: makeCoverFallbackSvg(title, artist)
+              };
+            });
+          }
+        } catch (err) {
+          clearTimeout(tid);
+        }
+      }
+      return [];
+    }
+
+    async function fetchLyricsFromLrclib(queryStr) {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 5500);
+      try {
+        const isNumericId = /^\d+$/.test(queryStr.trim());
+        const url = isNumericId
+          ? `${LRCLIB_BASE}/get/${encodeURIComponent(queryStr.trim())}`
+          : `${LRCLIB_BASE}/search?q=${encodeURIComponent(queryStr.trim())}`;
+        const res = await fetch(url, {
+          signal: ctrl.signal,
+          headers: { Accept: "application/json" }
+        });
+        clearTimeout(tid);
+        if (!res.ok) return [];
+        const data = await res.json();
+        const arr = Array.isArray(data) ? data : (data && data.id ? [data] : []);
+        return arr.slice(0, 8).map((item) => ({
+          kind: "lyrics",
+          id: item.id,
+          title: item.trackName || item.name || queryStr,
+          artist: item.artistName || "LRCLIB",
+          album: item.albumName || "LRCLIB Synced",
+          duration: Number(item.duration) || 34,
+          syncedLyrics: item.syncedLyrics || "",
+          plainLyrics: item.plainLyrics || ""
+        }));
+      } catch (err) {
+        clearTimeout(tid);
+        return [];
+      }
+    }
+
+    function pickBestMatchingLyric(musicTrack, lrcCandidates) {
+      if (!Array.isArray(lrcCandidates) || lrcCandidates.length === 0) return null;
+      const cleanTitle = (musicTrack.title || "").toLowerCase().replace(/\(.*?\)|\[.*?\]/g, "").trim();
+      const cleanArtist = (musicTrack.artist || "").toLowerCase().split(",")[0].trim();
+
+      let best = null;
+      let bestScore = -999;
+
+      for (const cand of lrcCandidates) {
+        let score = 0;
+        const ct = (cand.title || "").toLowerCase();
+        const ca = (cand.artist || "").toLowerCase();
+
+        if (cand.syncedLyrics) score += 50;
+        else if (cand.plainLyrics) score += 20;
+
+        if (cleanTitle && ct.includes(cleanTitle)) score += 35;
+        if (cleanArtist && ca.includes(cleanArtist)) score += 25;
+
+        const durDiff = Math.abs((Number(cand.duration) || 0) - (Number(musicTrack.duration) || 0));
+        if (durDiff <= 3) score += 15;
+        else if (durDiff <= 10) score += 5;
+
+        if (score > bestScore) {
+          bestScore = score;
+          best = cand;
+        }
+      }
+
+      return best;
+    }
+
+    async function applyCombinedTrackAndAutoSync(musicItem, matchedLrc) {
+      const title = musicItem.title || "Lagu Auvalys";
+      const artist = musicItem.artist || "Endpoint 2";
+      const targetDur = Number(musicItem.duration) || (matchedLrc && Number(matchedLrc.duration)) || 34;
+
+      let builtRows = null;
+      if (matchedLrc && Array.isArray(matchedLrc.presetLines)) {
+        builtRows = normalizeLyricList(matchedLrc.presetLines);
+      } else if (matchedLrc && (matchedLrc.syncedLyrics || matchedLrc.plainLyrics)) {
+        builtRows = parseLrcToCodeRows(
+          matchedLrc.syncedLyrics || matchedLrc.plainLyrics,
+          title,
+          artist,
+          targetDur
+        );
+      } else {
+        const lower = title.toLowerCase();
+        if (lower.includes("setelah hujan")) {
+          builtRows = normalizeLyricList(SETELAH_HUJAN_PRESET);
+        } else if (lower.includes("i want to live")) {
+          builtRows = normalizeLyricList(I_WANT_TO_LIVE_PRESET);
+        } else {
+          const step = Math.max(2.4, Math.min(5.0, targetDur / 7));
+          builtRows = normalizeLyricList([
+            { start: 0, end: step, text: `// ${title} — ${artist}`, type: "comment", instant: true, badge: "🎵 Endpoint 2", badgeClass: "ok" },
+            { start: step, end: step * 2, text: `const track = stream.play("${title.replace(/"/g, '\\"')}");`, ac: ["stream", "play"] },
+            { start: step * 2, end: step * 3, text: `let artist = "${artist.replace(/"/g, '\\"')}";`, ac: ["artist"] },
+            { start: step * 3, end: step * 4, text: "if (audio.isPlaying()) {", ac: ["isPlaying"] },
+            { start: step * 4, end: step * 5, text: "  visual.syncWithBeat(true);", badge: "✓ Auto Sync", badgeClass: "ok", ac: ["syncWithBeat"] },
+            { start: step * 5, end: step * 6, text: "}", ac: [] },
+            { start: step * 6, end: Math.max(step * 7, targetDur), text: 'console.log("Auvalys x Project-kyn-lyrc-vidio");', badge: "🔥", badgeClass: "ok" }
+          ]);
+        }
+      }
+
+      renderSearchLyricPreview(title, builtRows);
+      lyricItems = builtRows;
+      trackTitleLabel = `${title} — ${artist}`;
+      if (editorTabName) editorTabName.textContent = `${title.slice(0, 14)}.js`;
+      if (editorBreadcrumb) {
+        const syncTag = matchedLrc && matchedLrc.syncedLyrics ? "LRCLIB Synced" : "Auto-Sync";
+        editorBreadcrumb.textContent = `auvalys > ${syncTag} > ${title.slice(0, 16)}`;
+      }
+
+      syncOffset = 0;
+      masterTimeSec = 0;
+      lastAutoThemeRow = -1;
+      if (searchModal) searchModal.classList.add("hidden");
+
+      const previewFallback = await fetchItunesFallbackPreview(title, artist);
+      currentFallbackPreviewUrl = previewFallback;
+
+      if (musicItem.streamUrl || previewFallback) {
+        streamAudioEl.addEventListener("loadedmetadata", () => {
+          if (Number.isFinite(streamAudioEl.duration) && streamAudioEl.duration > 2) {
+            if (!matchedLrc || !matchedLrc.syncedLyrics) {
+              lyricItems = scaleLyricsToAudioDuration(lyricItems, streamAudioEl.duration);
+            }
+            const synced = Math.max(0, masterTimeSec - syncOffset);
+            syncLyricRows(synced);
+            refreshTimelineUI(synced);
+            renderLaptopEditor();
+          }
+        }, { once: true });
+
+        masterTimeSec = 0;
+        activeRowIndex = 0;
+        typedCharFloat = 0;
+        lastAutoThemeRow = -1;
+        isPlaying = true;
+        if (btnMulai) btnMulai.textContent = "⏸️ Jeda";
+        syncLyricRows(0);
+        refreshTimelineUI(0);
+        if (statusBarLabel) statusBarLabel.textContent = `Project-kyn-lyrc-vidio • ${trackTitleLabel}`;
+        renderLaptopEditor();
+        enterCleanFullscreen();
+
+        const played = await playAudioSourceSafe(musicItem.streamUrl, previewFallback);
+        if (!played) {
+          showToast("Audio stream diblokir browser — lirik tetap sinkron");
+        }
+      } else {
+        if (streamAudioEl.src) {
+          streamAudioEl.pause();
+          streamAudioEl.removeAttribute("src");
+        }
+        startPlaybackFromStart();
+      }
+
+      const lrcInfo = matchedLrc && matchedLrc.syncedLyrics
+        ? "Lirik LRCLIB tersinkron vokal!"
+        : (matchedLrc ? "Lirik LRCLIB dimuat!" : "Lirik otomatis diselaraskan!");
+      showToast(`${title} • ${lrcInfo}`);
+    }
+
+    async function runCombinedMusicAndLyricSearch(queryStr) {
+      const q = (queryStr || "").trim() || "Setelah Hujan";
+      if (searchResultsContainer) searchResultsContainer.innerHTML = "";
+      if (searchStatusMsg) {
+        searchStatusMsg.textContent = `⏳ Mencari lagu & menyinkronkan lirik "${q}"...`;
+      }
+
+      const [musicResults, lrcResults] = await Promise.all([
+        currentSearchTab === "lyrics" ? Promise.resolve([]) : fetchMusicFromEndpoint2(q),
+        currentSearchTab === "music" ? Promise.resolve([]) : fetchLyricsFromLrclib(q)
+      ]);
+
+      if (!searchResultsContainer) return;
+      renderSearchLyricPreview(q, lyricItems);
+
+      if (currentSearchTab === "combined") {
+        if (musicResults.length > 0) {
+          if (searchStatusMsg) {
+            searchStatusMsg.textContent = `✅ ${musicResults.length} lagu ditemukan • Otomatis disinkronkan dengan ${lrcResults.length} kandidat lirik LRCLIB`;
+          }
+
+          musicResults.forEach((track) => {
+            const matchedLrc = pickBestMatchingLyric(track, lrcResults);
+            const hasSyncedLrc = Boolean(matchedLrc && matchedLrc.syncedLyrics);
+            const hasPlainLrc = Boolean(matchedLrc && matchedLrc.plainLyrics);
+
+            const card = document.createElement("div");
+            card.className = "p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center gap-2.5";
+
+            const thumb = document.createElement("img");
+            thumb.src = track.coverUrl;
+            thumb.alt = track.title;
+            thumb.className = "w-12 h-12 rounded-xl object-cover bg-[#1d1229] shrink-0 border border-white/15";
+            thumb.onerror = () => {
+              if (thumb.src !== track.fallbackCover) thumb.src = track.fallbackCover;
+            };
+
+            const meta = document.createElement("div");
+            meta.className = "min-w-0 flex-1";
+            const badgeText = hasSyncedLrc
+              ? "⚡ Auto-Sinkron LRCLIB"
+              : (hasPlainLrc ? "📝 Lirik LRCLIB" : "🎵 Stream Endpoint 2");
+            const badgeColor = hasSyncedLrc ? "text-[#7bed9f]" : (hasPlainLrc ? "text-[#00f5ff]" : "text-[#ffd166]");
+
+            meta.innerHTML =
+              `<div class="text-xs font-bold text-[#f8f8f2] truncate">${escHtml(track.title)}</div>` +
+              `<div class="text-[10.5px] text-[#cbbff0] truncate">${escHtml(track.artist)} • ${fmtMMSS(track.duration)}</div>` +
+              `<div class="text-[9.5px] font-mono ${badgeColor} truncate">${badgeText}</div>`;
+
+            const playBtn = document.createElement("button");
+            playBtn.type = "button";
+            playBtn.className = "px-3 py-2 rounded-xl bg-[#ff5e7e] text-white font-extrabold text-[11px] shrink-0 shadow active:scale-95 transition";
+            playBtn.textContent = "▶ Putar";
+            playBtn.addEventListener("click", () => {
+              applyCombinedTrackAndAutoSync(track, matchedLrc);
+            });
+
+            card.appendChild(thumb);
+            card.appendChild(meta);
+            card.appendChild(playBtn);
+            searchResultsContainer.appendChild(card);
+          });
+          return;
+        }
+
+        if (lrcResults.length > 0) {
+          if (searchStatusMsg) {
+            searchStatusMsg.textContent = `✅ Ditemukan ${lrcResults.length} lirik di LRCLIB`;
+          }
+          lrcResults.forEach((lrc) => {
+            const pseudoTrack = {
+              title: lrc.title,
+              artist: lrc.artist,
+              duration: lrc.duration,
+              streamUrl: ""
+            };
+            const card = document.createElement("div");
+            card.className = "p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2";
+            const meta = document.createElement("div");
+            meta.className = "min-w-0";
+            meta.innerHTML =
+              `<div class="text-xs font-bold text-[#f8f8f2] truncate">${escHtml(lrc.title)}</div>` +
+              `<div class="text-[10px] text-[#00f5ff] truncate">${escHtml(lrc.artist)} • ${fmtMMSS(lrc.duration)}</div>` +
+              `<div class="text-[9.5px] font-mono text-[#7bed9f]">${lrc.syncedLyrics ? "✓ Synced LRC" : "✓ Plain Lyrics"} • ID #${lrc.id}</div>`;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "px-3 py-1.5 rounded-lg bg-[#ff5e7e] text-white font-bold text-[11px] shrink-0";
+            btn.textContent = "▶ Putar";
+            btn.addEventListener("click", () => applyCombinedTrackAndAutoSync(pseudoTrack, lrc));
+            card.appendChild(meta);
+            card.appendChild(btn);
+            searchResultsContainer.appendChild(card);
+          });
+          return;
+        }
+      }
+
+      if (currentSearchTab === "music" && musicResults.length > 0) {
+        if (searchStatusMsg) {
+          searchStatusMsg.textContent = `✅ ${musicResults.length} lagu dari Endpoint 2 untuk "${q}"`;
+        }
+        musicResults.forEach((track) => {
+          const card = document.createElement("div");
+          card.className = "p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center gap-2.5";
+
+          const thumb = document.createElement("img");
+          thumb.src = track.coverUrl;
+          thumb.alt = track.title;
+          thumb.className = "w-11 h-11 rounded-xl object-cover bg-[#1d1229] shrink-0";
+          thumb.onerror = () => {
+            if (thumb.src !== track.fallbackCover) thumb.src = track.fallbackCover;
+          };
+
+          const meta = document.createElement("div");
+          meta.className = "min-w-0 flex-1";
+          meta.innerHTML =
+            `<div class="text-xs font-bold text-[#f8f8f2] truncate">${escHtml(track.title)}</div>` +
+            `<div class="text-[10px] text-[#00f5ff] truncate">${escHtml(track.artist)} • ${fmtMMSS(track.duration)}</div>`;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "px-3 py-1.5 rounded-lg bg-[#ff5e7e] text-white font-bold text-[11px] shrink-0";
+          btn.textContent = "▶ Putar";
+          btn.addEventListener("click", async () => {
+            if (searchStatusMsg) searchStatusMsg.textContent = `⏳ Menyinkronkan lirik "${track.title}"...`;
+            const autoLrcList = await fetchLyricsFromLrclib(`${track.title} ${track.artist}`);
+            const matched = pickBestMatchingLyric(track, autoLrcList);
+            applyCombinedTrackAndAutoSync(track, matched);
+          });
+
+          card.appendChild(thumb);
+          card.appendChild(meta);
+          card.appendChild(btn);
+          searchResultsContainer.appendChild(card);
+        });
+        return;
+      }
+
+      if (currentSearchTab === "lyrics" && lrcResults.length > 0) {
+        if (searchStatusMsg) {
+          searchStatusMsg.textContent = `✅ ${lrcResults.length} lirik ditemukan di LRCLIB.net`;
+        }
+        lrcResults.forEach((lrc) => {
+          const card = document.createElement("div");
+          card.className = "p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2";
+
+          const meta = document.createElement("div");
+          meta.className = "min-w-0";
+          meta.innerHTML =
+            `<div class="text-xs font-bold text-[#f8f8f2] truncate">${escHtml(lrc.title)}</div>` +
+            `<div class="text-[10px] text-[#00f5ff] truncate">${escHtml(lrc.artist)} • ${escHtml(lrc.album)}</div>` +
+            `<div class="text-[9.5px] font-mono ${lrc.syncedLyrics ? "text-[#7bed9f]" : "text-[#ffd166]"}">${lrc.syncedLyrics ? "✓ Synced LRC" : "Plain Lyrics"} • ${fmtMMSS(lrc.duration)}</div>`;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "px-3 py-1.5 rounded-lg bg-[#00f5ff] text-[#0f0a14] font-extrabold text-[11px] shrink-0";
+          btn.textContent = "Pakai & Cari Audio";
+          btn.addEventListener("click", async () => {
+            if (searchStatusMsg) searchStatusMsg.textContent = `⏳ Mencari audio "${lrc.title}" di Endpoint 2...`;
+            const songs = await fetchMusicFromEndpoint2(`${lrc.title} ${lrc.artist}`);
+            const chosenAudio = songs[0] || {
+              title: lrc.title,
+              artist: lrc.artist,
+              duration: lrc.duration,
+              streamUrl: ""
+            };
+            applyCombinedTrackAndAutoSync(chosenAudio, lrc);
+          });
+
+          card.appendChild(meta);
+          card.appendChild(btn);
+          searchResultsContainer.appendChild(card);
+        });
+        return;
+      }
+
+      if (searchStatusMsg) {
+        searchStatusMsg.textContent = `ℹ️ Menampilkan daftar preset siap putar untuk "${q}"`;
+      }
+      const fallbackPresets = [
+        {
+          title: "Setelah Hujan",
+          artist: "Auvalys • Indie Folk",
+          duration: 27,
+          streamUrl: "",
+          presetLines: SETELAH_HUJAN_PRESET
+        },
+        {
+          title: "Moving On - I Will Be Fine",
+          artist: "Project-kyn-lyrc-vidio",
+          duration: 34,
+          streamUrl: "",
+          presetLines: MOVING_ON_PRESET
+        },
+        {
+          title: "I Want to Live",
+          artist: "Borislav Slavov (LRCLIB #3396226)",
+          duration: 233,
+          streamUrl: "",
+          presetLines: I_WANT_TO_LIVE_PRESET
+        }
+      ];
+
+      fallbackPresets.forEach((fp) => {
+        const card = document.createElement("div");
+        card.className = "p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2";
+        const meta = document.createElement("div");
+        meta.className = "min-w-0";
+        meta.innerHTML =
+          `<div class="text-xs font-bold text-[#f8f8f2] truncate">${escHtml(fp.title)}</div>` +
+          `<div class="text-[10px] text-[#ffd166] truncate">${escHtml(fp.artist)} • ${fmtMMSS(fp.duration)}</div>`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "px-3 py-1.5 rounded-lg bg-[#ff5e7e] text-white font-bold text-[11px] shrink-0";
+        btn.textContent = "▶ Putar";
+        btn.addEventListener("click", () => {
+          applyCombinedTrackAndAutoSync(fp, { presetLines: fp.presetLines, duration: fp.duration });
+        });
+        card.appendChild(meta);
+        card.appendChild(btn);
+        searchResultsContainer.appendChild(card);
+      });
+    }
+
+    function openSearchModal() {
+      if (!searchModal) return;
+      searchModal.classList.remove("hidden");
+      renderSearchLyricPreview(trackTitleLabel, lyricItems);
+      runCombinedMusicAndLyricSearch(searchQueryInput ? searchQueryInput.value : "Setelah Hujan");
+    }
+
+    if (btnQuickSearch) btnQuickSearch.addEventListener("click", openSearchModal);
+    if (openSearchDrawerBtn) openSearchDrawerBtn.addEventListener("click", openSearchModal);
+    if (closeSearchModal && searchModal) {
+      closeSearchModal.addEventListener("click", () => searchModal.classList.add("hidden"));
+    }
+    if (searchGoBtn) {
+      searchGoBtn.addEventListener("click", () => {
+        runCombinedMusicAndLyricSearch(searchQueryInput ? searchQueryInput.value : "Setelah Hujan");
+      });
+    }
+    document.querySelectorAll(".search-tab-btn").forEach((tabBtn) => {
+      tabBtn.addEventListener("click", () => {
+        const mode = tabBtn.getAttribute("data-search-tab") || "combined";
+        currentSearchTab = mode;
+        document.querySelectorAll(".search-tab-btn").forEach((b) => {
+          const active = b.getAttribute("data-search-tab") === mode;
+          b.className = active
+            ? "search-tab-btn py-1.5 px-2 rounded-xl bg-[#ff5e7e]/25 border border-[#ff5e7e] text-[10.5px] font-bold text-[#ffd166] truncate"
+            : "search-tab-btn py-1.5 px-2 rounded-xl ctrl-btn text-[10.5px] font-bold text-[#f8f8f2] truncate";
+        });
+        runCombinedMusicAndLyricSearch(searchQueryInput ? searchQueryInput.value : "Setelah Hujan");
+      });
+    });
+
+    function renderSearchLyricPreview(label, rows) {
+      if (!searchLyricPreviewBox || !searchLyricPreviewList) return;
+      const list = Array.isArray(rows) ? rows.slice(0, 12) : [];
+      if (list.length === 0) {
+        searchLyricPreviewBox.classList.add("hidden");
+        return;
+      }
+      if (searchLyricPreviewTitle) {
+        searchLyricPreviewTitle.textContent = `Lirik Sinkron • ${String(label || "Aktif").slice(0, 28)}`;
+      }
+      searchLyricPreviewList.innerHTML = list.map((r, i) => {
+        const mark = i === activeRowIndex ? "text-[#7bed9f] font-bold" : "text-[#d6cde6]";
+        const plainLyric = cleanRawLyricText(r.text);
+        return `<div class="${mark} whitespace-normal break-words leading-snug">[${fmtMMSS(r.start)}] ${escHtml(plainLyric || "(jeda)")}</div>`;
+      }).join("");
+      searchLyricPreviewBox.classList.remove("hidden");
+    }
+
+    if (toggleSearchLyricPreview && searchLyricPreviewList) {
+      toggleSearchLyricPreview.addEventListener("click", () => {
+        const hidden = searchLyricPreviewList.classList.toggle("hidden");
+        toggleSearchLyricPreview.textContent = hidden ? "Tampilkan" : "Sembunyikan";
+      });
+    }
+    if (searchQueryInput) {
+      searchQueryInput.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          runCombinedMusicAndLyricSearch(searchQueryInput.value);
+        }
+      });
+    }
+    document.querySelectorAll(".quick-lrc-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const q = chip.getAttribute("data-quick-lrc") || "";
+        if (searchQueryInput) searchQueryInput.value = q;
+        runCombinedMusicAndLyricSearch(q);
+      });
+    });
+
+    // =========================================================================
+    // 12. EDITOR LIRIK & GENERATOR LIRIK CEPAT
+    // =========================================================================
+    if (openEditDrawerBtn && editModal && editLyricsTextarea) {
+      openEditDrawerBtn.addEventListener("click", () => {
+        editLyricsTextarea.value = lyricItems.map((l) => `${l.start.toFixed(1)}|${l.end.toFixed(1)}|${l.text}`).join("\n");
+        editModal.classList.remove("hidden");
+      });
+    }
+    if (closeEditModal && editModal) {
+      closeEditModal.addEventListener("click", () => editModal.classList.add("hidden"));
+    }
+    if (presetMovingOnBtn && editLyricsTextarea) {
+      presetMovingOnBtn.addEventListener("click", () => {
+        lyricItems = normalizeLyricList(MOVING_ON_PRESET);
+        trackTitleLabel = "Moving On - I Will Be Fine";
+        if (editorTabName) editorTabName.textContent = "movingOn.js";
+        editLyricsTextarea.value = lyricItems.map((l) => `${l.start.toFixed(1)}|${l.end.toFixed(1)}|${l.text}`).join("\n");
+        renderLaptopEditor();
+      });
+    }
+    if (presetSetelahHujanBtn && editLyricsTextarea) {
+      presetSetelahHujanBtn.addEventListener("click", () => {
+        lyricItems = normalizeLyricList(SETELAH_HUJAN_PRESET);
+        trackTitleLabel = "Setelah Hujan - Indie Folk";
+        if (editorTabName) editorTabName.textContent = "setelahHujan.js";
+        editLyricsTextarea.value = lyricItems.map((l) => `${l.start.toFixed(1)}|${l.end.toFixed(1)}|${l.text}`).join("\n");
+        renderLaptopEditor();
+      });
+    }
+    if (presetIWantToLiveBtn && editLyricsTextarea) {
+      presetIWantToLiveBtn.addEventListener("click", () => {
+        lyricItems = normalizeLyricList(I_WANT_TO_LIVE_PRESET);
+        trackTitleLabel = "I Want to Live - Borislav Slavov";
+        if (editorTabName) editorTabName.textContent = "iWantToLive.js";
+        editLyricsTextarea.value = lyricItems.map((l) => `${l.start.toFixed(1)}|${l.end.toFixed(1)}|${l.text}`).join("\n");
+        renderLaptopEditor();
+      });
+    }
+    if (saveEditedLyricsBtn && editLyricsTextarea && editModal) {
+      saveEditedLyricsBtn.addEventListener("click", () => {
+        const rawVal = editLyricsTextarea.value;
+        if (/^\[\d{1,3}:\d{2}/m.test(rawVal)) {
+          lyricItems = parseLrcToCodeRows(rawVal, trackTitleLabel, "LRCLIB", 60);
+        } else {
+          const parsed = [];
+          let rolling = 0;
+          for (const raw of rawVal.split("\n")) {
+            const line = raw.trim();
+            if (!line) continue;
+            const parts = line.split("|");
+            if (parts.length >= 3 && !Number.isNaN(parseFloat(parts[0])) && !Number.isNaN(parseFloat(parts[1]))) {
+              const s = Math.max(0, parseFloat(parts[0]));
+              const e = Math.max(s + 0.3, parseFloat(parts[1]));
+              const txt = parts.slice(2).join("|");
+              rolling = e;
+              parsed.push({ start: s, end: e, duration: e - s, text: txt });
+            } else if (parts.length >= 2 && !Number.isNaN(parseFloat(parts[0]))) {
+              const d = Math.max(0.35, parseFloat(parts[0]));
+              const txt = parts.slice(1).join("|");
+              const s = rolling;
+              const e = s + d;
+              rolling = e;
+              parsed.push({ start: s, end: e, duration: d, text: txt });
+            } else {
+              const s = rolling;
+              const e = s + 2.0;
+              rolling = e;
+              parsed.push({ start: s, end: e, duration: 2.0, text: line });
+            }
+          }
+          if (parsed.length > 0) {
+            lyricItems = normalizeLyricList(parsed);
+          }
+        }
+        const synced = Math.max(0, masterTimeSec - syncOffset);
+        syncLyricRows(synced);
+        refreshTimelineUI(synced);
+        renderLaptopEditor();
+        editModal.classList.add("hidden");
+        showToast("Lirik kode tersimpan");
+      });
+    }
+
+    if (openGenDrawerBtn && genModal) {
+      openGenDrawerBtn.addEventListener("click", () => genModal.classList.remove("hidden"));
+    }
+    if (closeGenModal && genModal) {
+      closeGenModal.addEventListener("click", () => genModal.classList.add("hidden"));
+    }
+    if (runGenBtn && genModal) {
+      runGenBtn.addEventListener("click", () => {
+        const title = (genTitleInput && genTitleInput.value.trim()) || "Moving On - I Will Be Fine";
+        const mood = (genMoodSelect && genMoodSelect.value) || "moving";
+        const bpm = Math.max(60, Math.min(180, Number(genBpmInput && genBpmInput.value) || 112));
+        const barSec = (60 / bpm) * 4;
+
+        let generated;
+        if (mood === "rain") {
+          generated = SETELAH_HUJAN_PRESET.map((ln, idx) => ({
+            ...ln,
+            start: idx === 0 ? 0 : Number((idx * barSec * 0.85).toFixed(2)),
+            end: idx === 0 ? 1.5 : Number(((idx + 1) * barSec * 0.85).toFixed(2)),
+            text: idx === 0 ? `// ${title}` : ln.text
+          }));
+        } else if (mood === "iwanttolive") {
+          generated = I_WANT_TO_LIVE_PRESET.map((ln, idx) => ({
+            ...ln,
+            text: idx === 0 ? `// ${title}` : ln.text
+          }));
+        } else if (mood === "neon") {
+          const rows = [
+            `// ${title} • ${bpm} BPM`,
+            `const vibe = menyala.di("${title}");`,
+            "let langkah = bergerak.mengikuti.irama;",
+            "if (malam.neon === aktif) {",
+            "  nyalakan(panggung, dengan.semangat);",
+            "}",
+            'console.log("Project-kyn-lyrc-vidio", "gaspol!");'
+          ];
+          generated = rows.map((txt, idx) => ({
+            start: Number((idx * barSec).toFixed(2)),
+            end: Number(((idx + 1) * barSec).toFixed(2)),
+            text: txt,
+            instant: idx === 0
+          }));
+        } else {
+          generated = MOVING_ON_PRESET.map((ln, idx) => ({
+            ...ln,
+            text: idx === 0 ? `// ${title}` : ln.text
+          }));
+        }
+
+        lyricItems = normalizeLyricList(generated);
+        trackTitleLabel = `${title} • ${bpm} BPM`;
+        if (editorTabName) editorTabName.textContent = `${title.slice(0, 14)}.js`;
+        syncOffset = 0;
+        masterTimeSec = 0;
+        lastAutoThemeRow = -1;
+        syncLyricRows(0);
+        refreshTimelineUI(0);
+        renderLaptopEditor();
+        if (statusBarLabel) statusBarLabel.textContent = `Project-kyn-lyrc-vidio • ${trackTitleLabel}`;
+        genModal.classList.add("hidden");
+        showToast("Lirik baru berhasil diterapkan");
+      });
+    }
+
+    // =========================================================================
+    // 13. REKAM, UNDUH & SIMPAN VIDEO (MEDIARECORDER + AUDIO)
+    // =========================================================================
+    let videoRecorder = null;
+    let recordedBlobs = [];
+    let recordStartTimeMs = 0;
+    let finalVideoBlob = null;
+
+    function refreshRecordingTimer() {
+      if (!isRecordingVideo || !btnRecord) return;
+      const sec = Math.max(0, Math.floor((performance.now() - recordStartTimeMs) / 1000));
+      const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+      const ss = String(sec % 60).padStart(2, "0");
+      btnRecord.textContent = `⏹️ ${mm}:${ss}`;
+    }
+
+    function stopVideoRecording() {
+      stopSynthBackingPulse();
+      if (!isRecordingVideo || !videoRecorder) return;
+      isRecordingVideo = false;
+      if (btnRecord) btnRecord.textContent = "⏺️ Rekam";
+      try {
+        if (typeof videoRecorder.requestData === "function" && videoRecorder.state === "recording") {
+          videoRecorder.requestData();
+        }
+        if (videoRecorder.state !== "inactive") {
+          videoRecorder.stop();
+        }
+      } catch (e) {}
+    }
+
+    const exportCanvas = document.createElement("canvas");
+    const exportCtx = exportCanvas.getContext("2d");
+    exportCanvas.width = 1280;
+    exportCanvas.height = 720;
+    let exportIntervalId = null;
+
+    function drawExportVideoFrame() {
+      if (!exportCtx) return;
+      const cw = exportCanvas.width;
+      const ch = exportCanvas.height;
+      const th = TWELVE_THEMES[themeIndex];
+      const bgCfg = BACK_BG_CARD_STYLES[backBgStyle] || BACK_BG_CARD_STYLES.confetti;
+
+      const stageGrad = exportCtx.createLinearGradient(0, 0, cw, ch);
+      stageGrad.addColorStop(0, th.bezel);
+      stageGrad.addColorStop(0.5, "#150b22");
+      stageGrad.addColorStop(1, "#090510");
+      exportCtx.fillStyle = stageGrad;
+      exportCtx.fillRect(0, 0, cw, ch);
+
+      if (galleryBgImageEl && galleryBgImageEl.complete && galleryBgImageEl.naturalWidth > 0) {
+        try {
+          exportCtx.save();
+          exportCtx.globalAlpha = 0.55;
+          exportCtx.drawImage(galleryBgImageEl, 0, 0, cw, ch);
+          exportCtx.restore();
+        } catch (e) {}
+      }
+
+      if (bgCanvas) {
+        exportCtx.drawImage(bgCanvas, 0, 0, cw, ch);
+      }
+
+      const lapW = 1040;
+      const lapH = 480;
+      const lapX = (cw - lapW) * 0.5;
+      const lapY = 102;
+
+      exportCtx.save();
+      exportCtx.fillStyle = galleryBgUrl ? "rgba(18, 12, 26, 0.72)" : (bgCfg.cardBg || th.screenBg);
+      exportCtx.fillRect(lapX, lapY, lapW, lapH);
+      if (galleryBgImageEl && galleryBgImageEl.complete && galleryBgImageEl.naturalWidth > 0) {
+        try {
+          exportCtx.save();
+          exportCtx.globalAlpha = 0.34;
+          exportCtx.drawImage(galleryBgImageEl, lapX, lapY, lapW, lapH);
+          exportCtx.restore();
+        } catch (e) {}
+      }
+      exportCtx.strokeStyle = th.neon;
+      exportCtx.lineWidth = 4;
+      exportCtx.strokeRect(lapX, lapY, lapW, lapH);
+
+      exportCtx.fillStyle = th.titleBg;
+      exportCtx.fillRect(lapX, lapY, lapW, 40);
+      exportCtx.font = "700 17px 'Fira Code', monospace";
+      exportCtx.fillStyle = th.tabFg;
+      exportCtx.fillText(`Project-kyn-lyrc-vidio  •  ${trackTitleLabel.slice(0, 44)}`, lapX + 18, lapY + 26);
+
+      const start = Math.max(0, activeRowIndex - 5);
+      const end = Math.min(lyricItems.length, start + 10);
+      let y = lapY + 82;
+
+      for (let i = start; i < end; i++) {
+        const ln = lyricItems[i];
+        const plainTxt = cleanRawLyricText(ln.text);
+        const isDone = i < activeRowIndex;
+        const isCur = i === activeRowIndex;
+        const txt = (isDone || ln.instant)
+          ? plainTxt
+          : (isCur ? plainTxt.slice(0, Math.min(plainTxt.length, Math.floor(typedCharFloat))) : "");
+
+        if (isCur) {
+          exportCtx.fillStyle = "rgba(255, 255, 255, 0.08)";
+          exportCtx.fillRect(lapX + 12, y - 24, lapW - 24, 34);
+        }
+
+        exportCtx.font = isCur ? "700 20px 'Fira Code', monospace" : "500 18px 'Fira Code', monospace";
+        exportCtx.fillStyle = isCur ? th.plain : (ln.type === "comment" ? th.comment : th.prop);
+        exportCtx.fillText(`${String(i + 1).padStart(2, "0")}  ${txt}`, lapX + 20, y);
+        y += 38;
+      }
+
+      exportCtx.fillStyle = "#1c1229";
+      exportCtx.fillRect(lapX - 24, lapY + lapH + 4, lapW + 48, 22);
+      exportCtx.strokeStyle = th.neon;
+      exportCtx.lineWidth = 2;
+      exportCtx.strokeRect(lapX - 24, lapY + lapH + 4, lapW + 48, 22);
+      exportCtx.restore();
+    }
+
+    function startVideoRecording() {
+      if (!exportCtx || typeof exportCanvas.captureStream !== "function" || typeof MediaRecorder === "undefined") {
+        showToast("Perekaman video tidak didukung di browser ini");
+        return;
+      }
+
+      try {
+        drawExportVideoFrame();
+        const canvasStream = exportCanvas.captureStream(30);
+        let combinedStream = canvasStream;
+
+        try {
+          const ctx = ensureAudioGraphForRecording();
+          if (ctx && streamDestNode) {
+            wireRecorderAudio(streamDestNode);
+            startSynthBackingPulse();
+            const audioTracks = streamDestNode.stream.getAudioTracks();
+            if (audioTracks.length > 0) {
+              combinedStream = new MediaStream([
+                ...canvasStream.getVideoTracks(),
+                ...audioTracks
+              ]);
+            }
+          }
+        } catch (audioErr) {
+          combinedStream = canvasStream;
+        }
+
+        const mimeOptions = [
+          "video/webm;codecs=vp9,opus",
+          "video/webm;codecs=vp8,opus",
+          "video/webm",
+          "video/mp4"
+        ];
+        let pickedMime = "";
+        for (const m of mimeOptions) {
+          if (MediaRecorder.isTypeSupported(m)) {
+            pickedMime = m;
+            break;
+          }
+        }
+
+        recordedBlobs = [];
+        try {
+          videoRecorder = pickedMime
+            ? new MediaRecorder(combinedStream, { mimeType: pickedMime, videoBitsPerSecond: 2500000 })
+            : new MediaRecorder(combinedStream);
+        } catch (recErr) {
+          videoRecorder = new MediaRecorder(canvasStream);
+          pickedMime = videoRecorder.mimeType || "video/webm";
+        }
+
+        videoRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) recordedBlobs.push(ev.data);
+        };
+
+        videoRecorder.onstop = () => {
+          if (exportIntervalId) {
+            clearInterval(exportIntervalId);
+            exportIntervalId = null;
+          }
+          if (!recordedBlobs || recordedBlobs.length === 0) {
+            showToast("Rekaman kosong — coba rekam ulang minimal 2 detik");
+            return;
+          }
+          const mime = (videoRecorder && videoRecorder.mimeType) || pickedMime || "video/webm";
+          const ext = mime.includes("mp4") ? "mp4" : "webm";
+          finalVideoBlob = new Blob(recordedBlobs, { type: mime });
+          if (!finalVideoBlob || finalVideoBlob.size < 100) {
+            showToast("File video tidak valid");
+            return;
+          }
+          const url = URL.createObjectURL(finalVideoBlob);
+          if (recordedVideoEl) {
+            recordedVideoEl.src = url;
+            recordedVideoEl.load();
+          }
+          if (downloadVideoBtn) {
+            downloadVideoBtn.setAttribute("data-download-url", url);
+            downloadVideoBtn.setAttribute("data-download-name", `Project-kyn-lyrc-vidio.${ext}`);
+          }
+          if (videoModal) videoModal.classList.remove("hidden");
+          showToast("Video lirik & suara siap diunduh");
+        };
+
+        isRecordingVideo = true;
+        recordStartTimeMs = performance.now();
+        refreshRecordingTimer();
+        exportIntervalId = setInterval(drawExportVideoFrame, 33);
+        videoRecorder.start(200);
+        if (!isPlaying) startPlaybackFromStart();
+        showToast("Perekaman video & suara dimulai...");
+      } catch (err) {
+        stopSynthBackingPulse();
+        isRecordingVideo = false;
+        if (btnRecord) btnRecord.textContent = "⏺️ Rekam";
+        showToast("Gagal memulai perekaman video");
+      }
+    }
+
+    function triggerReliableVideoDownload() {
+      if (!finalVideoBlob || finalVideoBlob.size < 100) {
+        showToast("Belum ada video yang direkam");
+        return;
+      }
+      const mime = finalVideoBlob.type || "video/webm";
+      const ext = mime.includes("mp4") ? "mp4" : "webm";
+      const fileName = `Project-kyn-lyrc-vidio.${ext}`;
+      const blobUrl = URL.createObjectURL(finalVideoBlob);
+
+      try {
+        const a = document.createElement("a");
+        a.style.display = "none";
+        a.href = blobUrl;
+        a.download = fileName;
+        a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          if (a.parentNode) a.parentNode.removeChild(a);
+          URL.revokeObjectURL(blobUrl);
+        }, 4000);
+        showToast(`Mengunduh ${fileName}...`);
+      } catch (err) {
+        try {
+          window.open(blobUrl, "_blank", "noopener,noreferrer");
+          showToast("Membuka file video untuk disimpan...");
+        } catch (openErr) {
+          showToast("Gagal mengunduh file video");
+        }
+      }
+    }
+
+    if (btnRecord) {
+      btnRecord.addEventListener("click", () => {
+        if (isRecordingVideo) stopVideoRecording();
+        else startVideoRecording();
+      });
+    }
+
+    if (downloadVideoBtn) {
+      downloadVideoBtn.addEventListener("click", triggerReliableVideoDownload);
+    }
+
+    if (closeVideoModal && videoModal) {
+      closeVideoModal.addEventListener("click", () => {
+        videoModal.classList.add("hidden");
+        if (recordedVideoEl) recordedVideoEl.pause();
+      });
+    }
+
+    if (saveShareVideoBtn) {
+      saveShareVideoBtn.addEventListener("click", async () => {
+        if (!finalVideoBlob) {
+          showToast("Belum ada video yang direkam");
+          return;
+        }
+        try {
+          const ext = (finalVideoBlob.type || "").includes("mp4") ? "mp4" : "webm";
+          const file = new File([finalVideoBlob], `Project-kyn-lyrc-vidio.${ext}`, {
+            type: finalVideoBlob.type || "video/webm"
+          });
+          if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+            await navigator.share({
+              title: "Project-kyn-lyrc-vidio",
+              text: "Video lirik laptop 3D neon Project-kyn-lyrc-vidio",
+              files: [file]
+            });
+            showToast("Video berhasil disimpan / dibagikan");
+          } else {
+            triggerReliableVideoDownload();
+          }
+        } catch (err) {
+          triggerReliableVideoDownload();
+        }
+      });
+    }
+
+    // =========================================================================
+    // 15. RESIZE KANVAS & INISIALISASI AWAL
+    // =========================================================================
+    // 14. RESIZE KANVAS & INISIALISASI AWAL
+    // =========================================================================
+    function handleResizeCanvas() {
+      if (!bgCanvas) return;
+      bgCanvas.width = Math.max(1, window.innerWidth);
+      bgCanvas.height = Math.max(1, window.innerHeight);
+    }
+
+    window.addEventListener("resize", handleResizeCanvas);
+
+    if (document.readyState === "loading") {
+      window.addEventListener("DOMContentLoaded", initStudioApp, { once: true });
+    } else {
+      initStudioApp();
+    }
+
+    function initStudioApp() {
+      handleResizeCanvas();
+      applyColorTheme(0, true);
+      applyBackgroundAndCardOverlay();
+      syncLyricRows(0);
+      refreshTimelineUI(0);
+      renderLaptopEditor();
+      lastAnimTime = performance.now();
+      requestAnimationFrame(renderLoop);
+    }
+  </script>
+</body>
+</html>
